@@ -1,6 +1,7 @@
 # RestoMargin documentation
 
 - [Installation, roles and pilot scope](../README.md)
+- [Illustrated interface guide for super admins, owners and cashiers](interfaces.md)
 - [Operations, provisioning, backups and deployment](operations.md)
 - [Website diagnostics and verification limits](diagnostics.md)
 - [Task board](../TODO.md) and [development history](../PROGRESS.md)

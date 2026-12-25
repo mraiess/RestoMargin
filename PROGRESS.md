@@ -130,3 +130,6 @@ Append entries in chronological order. The current queue lives in TODO.md.
 
 ## 2026-12-25 · GitHub source and documentation
 - RM-72 · Connected the source tree to the existing main branch. Baseline npm run progress showed 68 completed tasks and three waiting. npm run check passed 54 tests. Added docs/README.md, printable pilot sheets and synthetic kitchen PDFs. Checked both README link sets and staged files. Databases, credentials, dependency installations and runtime archives remain outside Git. The outstanding field and deployment checks remain unchanged.
+
+## 2026-12-25 · Illustrated interface guide
+- RM-73 · Baseline npm run progress reported 69 completed and three waiting. npm run check passed 54 tests. Added previews to README.md and linked docs/interfaces.md from docs/README.md. Reviewed 17 synthetic Chromium screenshots in docs/screenshots, including the remote browser fixture. Verified relative files and guide anchors with Python. Mobile views use emulation. Next use the guide in the operator trial. Printer testing, field acceptance and hosting remain open under RM-10, RM-18 and RM-36.

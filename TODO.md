@@ -10,6 +10,7 @@ Use one of DONE, ACTIVE, READY, WAIT. The last field holds proof for completed w
 
 | ID | State | Deliverable and acceptance check | Evidence or dependency |
 |---|---|---|---|
+| RM-73 | DONE | Document the interfaces with screenshots and workflow steps | Reviewed 17 Chromium images in docs/interfaces.md and verified relative links with Python |
 | RM-72 | DONE | Prepare source and documentation for GitHub without runtime data | git diff --cached --check and local README link validation |
 | RM-70 | DONE | Platform login, owner creation and audited restaurant control | test/platform.test.ts |
 | RM-71 | DONE | French super admin dashboard and handoff to owner and cashier | test/browser.mjs, test/platform.test.ts and npm run staging |

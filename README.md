@@ -4,6 +4,12 @@
 
 Cost and caisse management for snacks and fast food restaurants. The owner wants a detailed view of what happened during service, including information they might otherwise miss. The first example tracks a cash sale from price and cost through change and remaining units.
 
+[Explore all 17 interface screenshots](docs/interfaces.md) · [Set up a restaurant](docs/interfaces.md#platform) · [Take a payment](docs/interfaces.md#checkout) · [Refund a ticket](docs/interfaces.md#refunds)
+
+| Owner dashboard | Cashier checkout |
+|---|---|
+| [![Sales and gross margin](docs/screenshots/overview.png)](docs/interfaces.md#management) | [![Takeaway ticket and change](docs/screenshots/checkout.png)](docs/interfaces.md#checkout) |
+
 ## Start here
 
 Use Node.js 24 or later and npm. Run these commands in the project root. The server uses Node HTTP and SQLite with optional Nodemailer delivery. Chart.js, Manrope and Lucide are served locally. Development checks use TypeScript, Oxlint, DOM tests, axe-core and Chromium. Install tar, OpenSSL, Chromium and Poppler (pdftotext) for the build and integration suite.
