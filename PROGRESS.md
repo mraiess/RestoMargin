@@ -133,3 +133,6 @@ Append entries in chronological order. The current queue lives in TODO.md.
 
 ## 2026-12-25 · Illustrated interface guide
 - RM-73 · Baseline npm run progress reported 69 completed and three waiting. npm run check passed 54 tests. Added previews to README.md and linked docs/interfaces.md from docs/README.md. Reviewed 17 synthetic Chromium screenshots in docs/screenshots, including the remote browser fixture. Verified relative files and guide anchors with Python. Mobile views use emulation. Next use the guide in the operator trial. Printer testing, field acceptance and hosting remain open under RM-10, RM-18 and RM-36.
+
+## 2026-12-25 · GitHub README refresh
+- RM-74 · Baseline npm run progress showed 70 completed and three waiting. npm run check passed 54 tests. Redesigned README.md around the cashier and owner screenshots, a takeaway example and role-specific links. Reused web/burger.svg in docs/banner.svg. Moved detailed setup, decisions and code notes into docs/walkthrough.md, docs/decisions.md and docs/development.md. Updated docs/README.md. Rendered the banner and checked local links and headings. No runtime changes. Next review the walkthrough in the operator trial. RM-10, RM-18 and RM-36 still require field checks or hosting decisions.

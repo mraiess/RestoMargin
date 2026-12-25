@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 280" width="1180" height="280" role="img" aria-labelledby="title">
+<title id="title">RestoMargin · Restaurant point of sale and margin tracking</title>
+<rect width="1180" height="280" fill="#0d392f"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="55" y="63" font-size="18" font-weight="bold" fill="#a8e8cc" letter-spacing="4">CAISSE   /   STOCK   /   MARGE</text>
+<text x="48" y="158" font-size="87" font-weight="bold" letter-spacing="-5" fill="#fffdf4">Resto<tspan fill="#ffbe38">Margin</tspan></text>
+<text x="54" y="219" font-size="27" fill="#fffdf4">Du comptoir à la marge.</text>
+</g>
+<!-- Artwork from web/burger.svg, inlined for GitHub image rendering. -->
+<svg x="660" y="0" width="520" height="280" viewBox="0 0 520 280">
+ <defs>
+  <pattern id="checks" width="52" height="52" patternUnits="userSpaceOnUse" patternTransform="skewX(-24)">
+   <path fill="#235b48" d="M0 0h26v26H0zm26 26h26v26H26z"/>
+  </pattern>
+  <path id="star" d="M0-24Q2-2 22 0Q2 2 0 24Q-2 2-22 0Q-2-2 0-24"/>
+ </defs>
+ <rect x="0" y="212" width="520" height="68" fill="url(#checks)"/>
+ <ellipse cx="252" cy="229" rx="186" ry="21" fill="#092d24"/>
+ <g stroke="#112f26" stroke-linejoin="round" stroke-width="5" transform="rotate(-7 260 155)">
+  <path fill="#eb9048" d="M115 166Q106 215 153 227Q249 248 368 225Q401 220 402 171Z"/>
+  <path fill="#874120" d="M106 167Q99 140 136 138H385Q426 144 408 174Q401 198 356 192Q311 208 268 194Q215 208 181 193Q114 202 106 167Z"/>
+  <path fill="#ffe060" d="M93 132L396 127L415 158L343 162L302 187L247 160L165 174Z"/>
+  <path fill="#ff7045" d="M116 134L130 110L390 108L402 138Q276 155 116 134"/>
+  <path fill="#bce575" d="M112 90Q73 113 103 126Q116 132 136 118Q150 155 191 124Q215 143 244 120Q276 144 309 120Q344 152 368 118Q402 138 420 116Q425 100 401 90Z"/>
+  <path fill="#ffb75b" d="M109 99C113-15 374-23 405 91Q408 109 361 110Q225 115 136 110Q109 107 109 99Z"/>
+  <path fill="none" stroke="#fff1b0" stroke-linecap="round" stroke-width="7" d="M159 69l10-5m19 22 7-6m13-37 11-3m6 26 6 4m29-36 7 3m3 42 10-6m23-24 10 5m26 22 8 7"/>
+ </g>
+ <g fill="#dcfa83"><use href="#star" x="78" y="72"/><use href="#star" x="450" y="126"/><use href="#star" transform="translate(423 30) scale(.62)"/></g>
+</svg>
+</svg>
