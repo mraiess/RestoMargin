@@ -1,0 +1,127 @@
+  <p id="message" role="status"></p>
+  <div id="lastReceipt" hidden>
+    <div><b>Dernier ticket encaissé</b><div id="confirmationRef"></div></div>
+    <button id="useReceipt" type="button" class="quiet" hidden><!-- icon:undo -->Annulation ou remboursement…</button>
+  </div>
+  <button id="print" hidden>Imprimer le bon cuisine</button>
+  <small id="printStatus" role="status"></small>
+  <p id="sync"></p>
+  <section id="dashboard" hidden>
+    <h1>Activité enregistrée</h1>
+    <div id="metrics"></div>
+    <h2>Journal des opérations</h2>
+    <div id="events"></div>
+  </section>
+  <div id="caisse" hidden>
+    <section id="saleMenu">
+      <div class="row saleTitle">
+        <h1>Caisse</h1>
+        <span id="productCount"></span>
+      </div>
+      <div class="saleSearch"><!-- icon:search --><input id="search" type="search" aria-label="Rechercher un produit ou un code" placeholder="Rechercher un produit ou un code"></div>
+      <template id="productIcons"><!-- icon:utensils --><!-- icon:cup-soda --><!-- icon:sandwich --><!-- icon:pizza --><!-- icon:salad --><!-- icon:ice-cream-cone --></template>
+      <template id="dishArt">
+        <svg data-dish="fries" viewBox="0 0 160 110">
+          <ellipse cx="81" cy="99" rx="40" ry="5" class="base"/>
+          <g transform="rotate(-9 80 55)">
+            <path fill="#ffd258" d="m58 65-16-42 10-4 19 43m-7-8L60 9l10-1 4 49m3 3 4-42 10 1-4 42m3-1 12-47 10 3-11 47m-5-1 23-33 8 5-24 36"/>
+            <path fill="#ffef94" d="M52 30h10l5 29H57zm20 28 1-27h10l-1 29m3-2 9-28 9 3-9 30"/>
+            <path fill="#fb7148" d="M40 42h17q24 26 46 0h17l-12 54H53Z"/>
+            <path fill="#df4928" d="m103 43 3 11-9 41h11l12-53z"/>
+            <path fill="#ffe878" d="m80 61 5 9 11 2-8 8 2 10-10-5-10 5 2-10-8-8 11-2Z"/>
+          </g>
+        </svg>
+        <svg data-dish="water" viewBox="0 0 160 110">
+          <ellipse cx="80" cy="99" rx="34" ry="5" class="base"/>
+          <g transform="rotate(10 80 54)">
+            <path fill="#d9f6ff" d="M70 16h20v8l9 9q5 7 2 17l-2 5 2 9-1 8q6 25-5 26H64q-11-1-5-26l-1-8 2-9-2-5q-3-10 2-17l10-9Z"/>
+            <rect x="67" y="6" width="26" height="12" rx="3" fill="#4d9ce9"/>
+            <path fill="#96ddff" d="M59 41q12-5 21 0t21 0l-2 14 2 9-1 8q6 25-5 26H64q-11-1-5-26l-1-8 2-9Z"/>
+            <rect x="57" y="48" width="46" height="27" rx="5" fill="#398bd0"/>
+            <path fill="white" d="M80 52q-14 15 0 18 14-3 0-18Z"/>
+            <path stroke="white" stroke-width="4" d="m72 29-6 8m1 44v8"/>
+          </g>
+          <path d="M36 27v14m-7-7h14m75 26v20m-10-10h20"/>
+        </svg>
+        <svg data-dish="juice" viewBox="0 0 160 110">
+          <ellipse cx="83" cy="99" rx="47" ry="5" class="base"/>
+          <path fill="#fff9db" d="M43 23h66l-8 73H52Z"/>
+          <path stroke="#164239" stroke-width="10" d="M73 78 96 10h21" fill="none"/>
+          <path stroke="#ff7764" stroke-width="5" d="M73 78 96 10h21" fill="none"/>
+          <path fill="#ffb339" d="M45 38q14-6 31 0t31 0l-6 58H52Z"/>
+          <path fill="#ffdd68" d="m57 46 13-3 3 13-13 3zm20 10 12 5-5 12-12-5Z"/>
+          <path stroke="#fff3bf" stroke-width="5" d="m58 65 2 19"/>
+          <circle cx="108" cy="77" r="23" fill="#ff8b28"/>
+          <circle cx="108" cy="77" r="17" fill="#ffca45" stroke="#fff8d0"/>
+          <path stroke="#fff8d0" d="M108 60v34m-15-26 30 18m-30 0 30-18"/>
+          <path fill="#88bd54" d="M108 54q3-17 25-14-5 17-25 14Z"/>
+        </svg>
+        <svg data-dish="burger" viewBox="0 0 160 110">
+          <ellipse cx="80" cy="97" rx="58" ry="6" class="base"/>
+          <g transform="rotate(-6 80 55)">
+            <rect x="26" y="61" width="108" height="33" rx="16" fill="#eb924b"/>
+            <rect x="21" y="55" width="118" height="25" rx="12" fill="#894123"/>
+            <path fill="#ffdf4d" d="M19 57h122l-39 18-23-10-31 8Z"/>
+            <rect x="27" y="43" width="106" height="15" rx="7" fill="#ff6846"/>
+            <path fill="#acdb6d" d="M25 36q-25 24 11 15 7 12 24-1 18 10 30 0 19 12 29 0 34 10 16-14Z"/>
+            <path fill="#ffb456" d="M23 39C23-3 132-6 137 39Q94 49 23 39Z"/>
+            <path stroke="#fff7c6" stroke-width="4" d="m47 28 4-3m15-7 4 2m9 12 4-3m8-12 5 2m12 9 5 2"/>
+          </g>
+        </svg>
+        <svg data-dish="panini" viewBox="0 0 160 110">
+          <ellipse cx="80" cy="94" rx="60" ry="6" class="base"/>
+          <g transform="rotate(-17 80 55)">
+            <rect x="14" y="39" width="132" height="48" rx="22" fill="#e69953"/>
+            <path fill="#965029" d="M18 49h122q14 26-15 23H32Q4 74 18 49Z"/>
+            <path fill="#f8d553" d="m19 54 26 18 18-13 26 9 22-10 22 9 7-13Z"/>
+            <path fill="#99c969" d="M16 40q-15 24 10 17 11 12 27 0 17 12 31 0 14 11 30 0 38 13 31-8Z"/>
+            <rect x="12" y="23" width="136" height="31" rx="15" fill="#ffc572"/>
+            <path stroke="#9b5925" stroke-width="4" d="m34 39 10-10m10 12 10-10m10 12 10-10m10 12 10-10m10 12 10-10"/>
+          </g>
+        </svg>
+        <svg data-dish="tacos" viewBox="0 0 160 110">
+          <ellipse cx="79" cy="98" rx="54" ry="5" class="base"/>
+          <g transform="rotate(-27 80 55)">
+            <path fill="#ffcf88" d="M31 28h96v54H31Q6 60 31 28Z"/>
+            <path fill="#efa952" d="M28 66q41 5 91-11l11 27H31Z"/>
+            <path fill="#ffdfab" d="M39 28h88v39Q71 58 39 28Z"/>
+            <ellipse cx="125" cy="55" rx="17" ry="27" fill="#8a4523"/>
+            <path fill="#b4da6f" d="M117 49q-4-24 8-14 9-17 13 2 18 1 1 20Z"/>
+            <path fill="#ff724a" d="m119 46 15-5 5 16-16 4Z"/>
+            <path fill="#ffcf50" d="m117 60 16-6 5 14-16 6Z"/>
+            <path stroke="#b87a36" stroke-width="4" d="m46 47 5 8m5-17 5 8m12-12 5 8m11-4 5 8m-9 21 4 6M58 65l5 8"/>
+          </g>
+        </svg>
+      </template>
+      <div id="categories" aria-label="Catégories"></div>
+      <div id="products"></div>
+      <button type="button" id="jumpTicket" hidden><!-- icon:shopping-basket --><span>Voir le ticket</span><b id="jumpTotal"></b></button>
+    </section>
+    <aside id="ticketPanel" aria-label="Ticket en cours" tabindex="-1">
+      <div class="row ticketTitle"><h2><!-- icon:receipt-text -->Ticket en cours</h2><span id="unitBadge"></span></div>
+      <div id="channel" role="group" aria-label="Service">
+        <button id="dineIn" type="button" aria-pressed="true">Sur place</button>
+        <button id="takeaway" type="button" aria-pressed="false">À emporter</button>
+      </div>
+      <div id="items"></div>
+      <template id="emptyBasket"><!-- icon:shopping-basket --><b>Ticket vide</b><small>Choisissez un produit pour commencer.</small></template>
+      <details id="instructions">
+        <summary>Suppléments et consignes</summary>
+        <small>Cochez les articles à servir en supplément. Le prix du catalogue s’applique.</small>
+        <div id="extras"></div>
+        <label>Sans<input id="without" placeholder="Oignons, sauce…" maxlength="256" autocomplete="off"></label>
+        <label>Note cuisine<input id="orderNote" placeholder="Cuisson, présentation…" maxlength="256" autocomplete="off"></label>
+      </details>
+      <details id="discountBox">
+        <summary>Ajouter une remise</summary>
+        <label>Remise (MAD)<input id="discount" inputmode="decimal"></label>
+        <label>Motif obligatoire<input id="discountReason" maxlength="256"></label>
+      </details>
+      <p class="row saleTotal"><b>Total</b><strong id="total"></strong></p>
+      <label for="tender">Espèces reçues (MAD)</label>
+      <input id="tender" inputmode="decimal" placeholder="0.00">
+      <div id="cashKeys"><button id="exact">Appoint</button><button>50</button><button>100</button><button>200</button></div>
+      <p class="row">À rendre <strong id="change"></strong></p>
+      <button id="pay" disabled>Encaisser</button>
+    </aside>
+  </div>

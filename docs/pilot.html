@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RestoMargin · Essai de clôture</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f6;color:#142f2b;font:16px/1.45 system-ui,sans-serif}
+article{margin:1rem auto;background:white;max-width:820px;padding:clamp(1rem,5vw,3.5rem)}
+header,footer,.item{display:flex;justify-content:space-between;align-items:baseline;gap:1em;flex-wrap:wrap}
+header{background:#103e35;color:white;font-size:1.14em;padding:1.1em 1.3em;border-radius:14px}
+header b{color:#ffcb58}
+h1{font-size:2.35em;line-height:1.1;letter-spacing:-.045em;margin:.7em 0 .3em}
+h2{font-size:1.3em;letter-spacing:-.02em;margin:1em 0 .5em}
+p{margin:.5em 0}
+.intro{color:#506960}
+ol{list-style:none;padding:0;counter-reset:step}
+li{counter-increment:step;padding:.7em 0 .7em 2.9em;border-bottom:1px solid #dfe7e2;position:relative}
+li::before{content:counter(step);position:absolute;left:0;top:.8em;width:2em;height:2em;display:grid;place-items:center;background:#e1f4eb;color:#103e35;font-weight:800;border-radius:50%}
+li strong{display:block;margin-bottom:.22em}
+.line{min-height:2.35em;border-bottom:1px solid #95aca2;color:#506960;padding-top:.6em}
+.item{padding:.42em 0;border-bottom:1px solid #dfe7e2;font-variant-numeric:tabular-nums}
+.box{background:#e1f4eb;border-radius:12px;padding:.8em 1em;margin:1em 0}
+footer{margin-top:1.5em;color:#506960;font-size:.85em}
+@page{size:A4;margin:14mm}
+@media print{
+  body{background:white;font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  article{padding:0;margin:0;max-width:none}
+  article+article{break-before:page}
+  h1{font-size:26pt}
+}
+</style>
+<article>
+  <header><strong>RestoMargin</strong><b>01 &nbsp; Caissier</b></header>
+  <h1>Un service au comptoir</h1>
+  <p class="intro">Exercice avec des données fictives. Utilisez le compte caissier du restaurant d’essai préparé par l’administrateur. Ne saisissez aucun renseignement personnel.</p>
+  <ol>
+    <li><strong>Ouvrir la caisse</strong>Connectez-vous. Ouvrez <b>Service de caisse</b> et saisissez un fond de 5,00 MAD avant toute vente. Choisissez <b>Ouvrir le service</b>.</li>
+    <li><strong>Préparer la commande</strong>Sélectionnez <b>À emporter</b>. Ajoutez un tacos et un fromage. Dans <b>Suppléments et consignes</b>, cochez le fromage. Saisissez « oignon » dans <b>Sans</b> et « Bien cuit » dans la note.</li>
+    <li><strong>Encaisser avant la préparation</strong>Vérifiez le total de 40,00 MAD. Saisissez 50,00 MAD et encaissez une seule fois. Contrôlez la monnaie. Si le bon cuisine est activé, vérifiez la référence et les consignes sur le bon.</li>
+    <li><strong>Retrouver le ticket</strong>Utilisez <b>Copier la référence</b> puis <b>Annulation ou remboursement…</b>. Comparez le code. Remboursez 5,00 MAD avec le motif « Fromage oublié ». Conservez le stock tel quel.</li>
+    <li><strong>Consigner une sortie</strong>Dans <b>Service de caisse</b>, enregistrez une dépense de 2,00 MAD avec le motif « Glace ». Attendez la confirmation.</li>
+    <li><strong>Compter sans voir le solde</strong>Prévenez l’observateur pour démarrer le chronomètre. Pour cet exercice, le comptage physique donne 37,00 MAD. Saisissez ce montant, cochez la confirmation puis clôturez le service.</li>
+  </ol>
+  <div class="box"><b>Si la réponse tarde</b><br>Réessayez la même opération. Gardez les données du navigateur. Ne créez pas un second ticket pour le même paiement.</div>
+  <div class="line">Référence du ticket d’essai</div>
+  <div class="line">Étape difficile ou information manquante</div>
+  <div class="line"></div>
+  <footer><span>Essai local · MAD</span><span>Feuille à remettre au caissier</span></footer>
+</article>
+<article>
+  <header><strong>RestoMargin</strong><b>02 &nbsp; Administration</b></header>
+  <h1>Vérifier la clôture</h1>
+  <p class="intro">Gardez cette feuille côté gestion. Réalisez d’abord le même exercice avec votre méthode actuelle. Mesurez du début du comptage à la validation de l’explication.</p>
+  <h2>Préparer le test</h2>
+  <p>Faites créer un restaurant d’essai par le super admin. Créez un accès <b>Caissier</b> dans <b>Équipe</b>. Les deux démos temporaires sont indépendantes. Utilisez deux comptes du même restaurant. Dans <b>Produits</b>, ajoutez deux unités de chaque article.</p>
+  <div class="item"><span>T01 · Tacos</span><b>Vente 35,00 · Achat 14,50 MAD</b></div>
+  <div class="item"><span>F01 · Fromage</span><b>Vente 5,00 · Achat 2,00 MAD</b></div>
+  <h2>Contrôler le résultat</h2>
+  <p>Vérifiez le ticket et les mouvements de stock. Dans <b>Caisse → Services de caisse</b>, rapprochez les espèces puis saisissez « Écart fictif de monnaie » et validez la clôture. Arrêtez le chronomètre. Vérifiez que le caissier peut rouvrir un service.</p>
+  <div class="item"><span>Vente 40,00 moins remboursement 5,00</span><b>35,00 MAD nets</b></div>
+  <div class="item"><span>Coût des deux articles 16,50 · Une unité restante de chaque</span><b>Marge 18,50 MAD</b></div>
+  <div class="item"><span>Journal du jour · 35,00 moins 2,00 de dépense</span><b>33,00 MAD</b></div>
+  <div class="box"><b>Attendu 38,00 MAD &nbsp; · &nbsp; Compté 37,00 MAD &nbsp; · &nbsp; Manque 1,00 MAD</b><br>Le fond de 5,00 MAD s’ajoute au journal. La dépense reste séparée de la marge.</div>
+  <h2>Mesurer et décider</h2>
+  <div class="line">Date, appareil, système et navigateur</div>
+  <div class="line">Temps avec la méthode actuelle &nbsp; ____ min ____ s &nbsp; · &nbsp; Avec RestoMargin &nbsp; ____ min ____ s</div>
+  <div class="line">Erreurs, assistance demandée et corrections nécessaires</div>
+  <div class="line">Bon cuisine, modèle et connexion si activé · Vérifier le marquage COPIE</div>
+  <div class="line">Justificatif client et mentions à valider localement</div>
+  <div class="line">Décision de l’opérateur et points à reprendre</div>
+  <footer><span>Essai local · MAD</span><span>Le bon cuisine est un document interne.</span></footer>
+</article>
+</html>

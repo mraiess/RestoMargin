@@ -1,0 +1,1 @@
+ALTER TABLE sync_state ADD COLUMN partial INTEGER NOT NULL DEFAULT 0 CHECK(partial IN (0,1));

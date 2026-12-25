@@ -1,0 +1,14 @@
+services:
+  till:
+    build: .
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    ports:
+      - "127.0.0.1:${RM_LOCAL_PORT:-3200}:3200"
+    volumes:
+      - till-data:/data
+volumes:
+  till-data:

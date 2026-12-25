@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RestoMargin · Caisse</title>
+  <meta name="theme-color" content="#103e35">
+  <link rel="icon" href="/icon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body class="terminal">
+<header><strong>Resto<span>Margin</span></strong><small>Démo locale · MAD</small></header>
+<main>
+  <form id="login">
+    <h1>Ouvrir une session</h1>
+    <label for="token">Clé affichée dans le terminal</label>
+    <input id="token" autocomplete="off" type="password" required>
+    <button>Connexion</button>
+  </form>
+  <button type="button" id="leaveMonitor" hidden>Déconnexion</button>
+  <!-- till -->
+</main>
+<pre id="slip"></pre>
+</body>
+</html>

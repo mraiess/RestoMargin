@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RestoMargin · Gestion de restaurant</title>
+  <meta name="theme-color" content="#103e35">
+  <link rel="icon" href="/icon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/site.css">
+  <script defer src="/chart.js"></script>
+  <script type="module" src="/site.mjs"></script>
+</head>
+<body>
+<div id="welcome">
+  <section class="story">
+    <div class="brand"><i><!-- icon:chef-hat --></i> RestoMargin</div>
+    <div class="pitch">
+      <h1>Du comptoir<br>à la <em>marge.</em></h1>
+      <p>Encaissez vos ventes, suivez vos stocks et retrouvez la marge de chaque ticket.</p>
+    </div>
+    <img src="/burger.svg" alt="" width="520" height="280">
+  </section>
+  <section class="access">
+    <form id="auth">
+      <h2 id="authTitle">Bon retour</h2>
+      <p id="authLead">Connectez-vous à votre espace. Pour obtenir un accès, contactez votre administrateur.</p>
+      <label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" placeholder="vous@exemple.ma" required>
+      <label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" maxlength="256" required>
+
+      <details id="recovery" hidden>
+        <summary>Mot de passe oublié ou adresse à vérifier ?</summary>
+        <p>Indiquez votre adresse e-mail ci-dessus pour recevoir un lien valable 15 minutes.</p>
+        <div class="tools"><button type="button" class="quiet" id="forgot">Réinitialiser</button>
+          <button type="button" class="quiet" id="verify">Vérifier mon adresse</button></div>
+        <p role="status" id="delivery"></p>
+      </details>
+      <p role="alert" id="authError"></p>
+      <button id="enter">Se connecter</button>
+      <div class="demoChoices">
+        <button type="button" id="preview"><!-- icon:chart-no-axes-combined -->Démo gestion</button>
+        <button type="button" id="previewTill"><!-- icon:shopping-basket -->Démo caisse</button>
+      </div>
+      <p class="notice">Espace local de test · Données fictives uniquement</p>
+    </form>
+    <form id="linkForm" hidden>
+      <h2 id="linkTitle"></h2>
+      <label id="newPasswordLabel">Nouveau mot de passe
+        <input id="newPassword" type="password" minlength="12" maxlength="256" autocomplete="new-password" placeholder="12 caractères minimum">
+      </label>
+      <p id="linkStatus" role="status"></p>
+      <div class="tools"><button id="confirmLink">Confirmer</button><button type="button" id="back" class="quiet">Connexion</button></div>
+    </form>
+  </section>
+</div>
+<div id="workspace" hidden>
+  <div class="bar">
+    <div class="brand"><i><!-- icon:chef-hat --></i> RestoMargin</div>
+    <span class="location"><!-- icon:store --><strong id="place"></strong></span>
+    <span id="demoBadge" hidden>Démo<span> temporaire</span></span>
+    <span class="identity"><i id="initials"></i><span id="person"></span></span>
+    <span id="accountRole"></span>
+    <button type="button" class="quiet" id="returnPlatform" hidden>← Plateforme</button>
+    <button id="logout" class="quiet" aria-label="Déconnexion" title="Déconnexion"><!-- icon:log-out --></button>
+  </div>
+  <main id="platform" hidden>
+    <section class="platformBanner">
+      <h1>Gestion des restaurants</h1>
+      <p>Créez les accès des responsables et gérez chaque établissement.</p>
+      <div id="platformStats"></div>
+    </section>
+    <p id="platformStatus" role="status"></p>
+    <div class="platformGrid">
+      <article>
+        <div class="row"><h2>Établissements</h2><button type="button" class="quiet" id="refreshRestaurants">Actualiser</button></div>
+        <input type="search" id="restaurantSearch" aria-label="Rechercher un restaurant ou un responsable" placeholder="Restaurant, responsable ou e-mail">
+        <div id="restaurantRows"></div>
+      </article>
+      <form id="newRestaurant">
+        <h2>Nouveau restaurant</h2>
+        <p class="muted">Le responsable pourra créer ses accès caissiers dans Équipe.</p>
+        <label>Restaurant<input id="restaurant" required maxlength="120" placeholder="Snack Atlas"></label>
+        <label>Nom du responsable<input id="fullName" required maxlength="120"></label>
+        <label>E-mail de connexion<input id="ownerEmail" type="email" required autocomplete="off"></label>
+        <label>Mot de passe du responsable<input id="ownerPassword" type="password" minlength="12" maxlength="256" autocomplete="new-password" required placeholder="12 caractères minimum"></label>
+        <button id="createRestaurant"><!-- icon:plus -->Créer le compte administrateur</button>
+      </form>
+    </div>
+    <dialog id="tierDialog" aria-labelledby="tierHeading">
+      <form id="tierForm">
+        <h2 id="tierHeading">Formule</h2>
+        <label>Nom de la formule<input id="tierName" maxlength="120" required></label>
+        <label>Limite de comptes actifs hors propriétaire<input id="tierStaff" type="number" min="0" required></label>
+        <label>Limite de produits<input id="tierProducts" type="number" min="0" required></label>
+        <label>Motif du changement<input id="tierReason" maxlength="256" required></label>
+        <p id="tierError" role="alert"></p>
+        <div class="tools"><button id="applyTier">Enregistrer</button><button id="closeTier" type="button" class="quiet">Annuler</button></div>
+      </form>
+    </dialog>
+  </main>
+  <div id="management" hidden>
+    <nav aria-label="Gestion"><div class="brand"><i><!-- icon:chef-hat --></i> RestoMargin</div>
+      <button id="nav-overview"><!-- icon:chart-no-axes-combined --><span>Vue d’ensemble</span></button>
+      <button id="nav-catalog"><!-- icon:sandwich -->Produits</button>
+      <button id="nav-stockHistory"><!-- icon:boxes -->Stock</button>
+      <button id="nav-sales"><!-- icon:receipt -->Tickets</button>
+      <button id="nav-cashReview"><!-- icon:banknote -->Caisse</button>
+      <button id="nav-team"><!-- icon:users -->Équipe</button>
+      <button id="nav-settings"><!-- icon:settings -->Paramètres</button>
+    <div class="nav-foot"><!-- icon:circle-check -->Caisse locale</div>
+    </nav>
+    <main>
+      <div class="row pageHeading">
+        <div><h1 id="pageTitle"></h1><p class="muted" id="fresh"></p></div>
+        <button class="quiet" id="reload" title="Actualiser" aria-label="Actualiser"><!-- icon:refresh-cw --></button>
+      </div><p id="error" role="alert"></p>
+      <section id="overview">
+        <div id="periods" aria-label="Période">
+          <button data-period="7" aria-pressed="true">7 jours</button>
+          <button data-period="30" aria-pressed="false">30 jours</button>
+          <button data-period="90" aria-pressed="false">90 jours</button>
+        </div>
+        <div id="summary"></div>
+        <template id="kpis"><!-- icon:wallet --><!-- icon:trending-up --><!-- icon:shopping-bag --><!-- icon:ticket --></template>
+        <article id="chartEmpty" hidden>
+          <h2>Aucune vente sur la période</h2>
+          <p>Les graphiques apparaîtront dès le premier ticket encaissé.</p>
+        </article>
+        <div id="chartArea" hidden>
+          <article>
+            <h2>Évolution des ventes</h2>
+            <div class="legend"><span>Ventes nettes</span><span>Marge brute</span><small>MAD</small></div>
+            <div class="plot"><canvas id="trend" role="img" aria-label="Ventes nettes et marge brute en MAD par jour"></canvas></div>
+            <details id="chartData"><summary>Chiffres par jour</summary>
+              <table><thead><tr><th>Date</th><th>Ventes nettes</th><th>Marge brute</th></tr></thead><tbody id="chartTable"></tbody></table>
+            </details>
+          </article>
+          <article>
+            <h2>Produits vendus</h2>
+            <div class="ring"><canvas id="mix" role="img" aria-label="Quantités vendues par produit"></canvas>
+              <div><strong id="unitCount"></strong><small>unités</small></div>
+            </div>
+            <ul id="mixList"></ul>
+          </article>
+        </div>
+
+        <div class="columns">
+          <article><h2>Derniers tickets</h2><div id="recent"></div></article>
+          <article><h2>État du stock</h2><div id="availability"></div></article>
+        </div>
+        <article><div class="tools journalTitle"><h2>Journal des opérations</h2><button type="button" id="reviewCash" class="quiet">Contrôler la caisse</button></div><div id="audit"></div></article>
+      </section>
+      <section id="catalog" hidden>
+        <div class="tools"><input type="search" id="query" placeholder="Nom, catégorie ou référence" aria-label="Rechercher un produit"><button id="addProduct">+ Nouveau produit</button></div>
+        <form id="product" hidden>
+          <h2 id="productTitle"></h2>
+          <div class="grid">
+            <label>Référence<input id="sku" required maxlength="64"></label>
+            <label>Produit<input id="productName" required maxlength="120"></label>
+            <label>Catégorie<input id="category" required maxlength="100"></label>
+            <label>Prix de vente (MAD)<input id="price" inputmode="decimal" required></label>
+            <label>Coût d’achat (MAD)<input id="cost" inputmode="decimal" required></label>
+            <label>Stock réel (unités)<input id="stock" inputmode="numeric" required></label>
+          </div>
+          <label>Motif de la modification<input id="reason" required maxlength="256"></label>
+          <div class="tools"><button>Enregistrer</button><button type="button" id="cancelProduct" class="quiet">Annuler</button></div>
+        </form>
+        <article id="productRows"></article>
+      </section>
+      <section id="stockHistory" hidden>
+        <input id="stockQuery" type="search" placeholder="Produit ou référence" aria-label="Rechercher un mouvement">
+        <article><h2>Mouvements de stock</h2><div id="movements"></div></article>
+      </section>
+      <section id="cashReview" hidden>
+        <article id="serviceReview">
+          <div class="row"><h2>Services de caisse</h2><b id="serviceState"></b></div>
+          <form id="varianceForm" hidden>
+            <label>Explication de l’écart<input id="reviewReason" required maxlength="256" autocomplete="off" placeholder="Après vérification de la caisse"></label>
+            <button id="approveService">Valider la clôture</button>
+          </form>
+          <p id="reviewStatus" role="status"></p>
+          <details id="serviceLog">
+            <summary>Historique des services</summary>
+            <div id="serviceHistory" tabindex="0" role="region" aria-label="Mouvements du service"></div>
+          </details>
+        </article>
+        <div class="tools">
+          <label>Journée de caisse<input type="date" id="cashDate" required></label>
+          <p class="muted">Heure de Casablanca · Les remboursements sont déduits le jour du versement.</p>
+        </div>
+        <p id="cashStatus" role="status"></p>
+        <div id="cashBody" hidden>
+          <article class="cashTotals">
+            <div><span>Mouvement net</span><strong id="cashNet"></strong></div>
+            <div><span>Ventes après remises</span><strong id="cashSales"></strong></div>
+            <div><span>Remboursements</span><strong id="cashRefunds"></strong></div>
+            <div><span>Dépenses</span><strong id="cashExpenses"></strong></div>
+          </article>
+          <div class="cashPanels">
+            <form id="cashForm">
+              <h2>Contrôle des espèces</h2>
+              <p class="muted">Contrôle journalier avec dépenses, sans modifier le service.</p>
+              <div class="cashInputs">
+                <label>Fond initial (MAD)<input id="opening" inputmode="decimal" autocomplete="off" required placeholder="0,00"></label>
+                <label>Montant compté (MAD)<input id="counted" inputmode="decimal" autocomplete="off" required placeholder="0,00"></label>
+              </div>
+              <div class="line"><span>Solde attendu</span><b id="expected"></b></div>
+              <div class="line" aria-live="polite"><span>Écart</span><strong id="difference"></strong></div>
+              <label>Note de contrôle<input id="countNote" maxlength="256" autocomplete="off" placeholder="Obligatoire en cas d’écart"></label>
+              <p role="alert" id="countError"></p>
+              <button id="saveCount" disabled>Enregistrer le contrôle</button>
+            </form>
+            <article><h2>Contrôles de la journée</h2><div id="countHistory"></div></article>
+          </div>
+          <article><h2>Journal de caisse</h2><div id="cashEntries"></div></article>
+        </div>
+      </section>
+      <section id="sales" hidden>
+        <input type="search" id="ticketQuery" placeholder="Ticket, produit ou caissier" aria-label="Rechercher un ticket">
+        <div class="tools">
+          <label>Du<input type="date" id="from"></label><label>Au<input type="date" id="to"></label>
+          <button id="export"><!-- icon:download -->Exporter en CSV</button>
+        </div>
+        <p class="muted">Dates de vente à Casablanca. Le filtre produit inclut les tickets entiers et leurs remboursements.</p>
+        <p id="filtered"></p>
+        <article id="details" hidden></article><article id="salesRows"></article>
+      </section>
+      <section id="settings" hidden>
+        <article><h2>Formule du restaurant</h2><p id="planName"></p><div id="planLimits"></div>
+          <small class="muted">Aucune facturation automatique. Les limites concernent les nouveaux produits et les accès actifs hors propriétaire principal.</small>
+        </article>
+        <form id="rename"><h2>Restaurant</h2><p id="restaurantId" class="muted"></p><label>Nom du restaurant<input id="newName" required maxlength="120"></label><button>Enregistrer</button></form>
+        <article><h2>Mes sessions</h2><div id="sessions"></div></article>
+      </section>
+      <section id="team" hidden>
+        <form id="staff">
+          <h2>Ajouter un membre</h2>
+          <fieldset id="roleChoices">
+            <legend>Rôle à la connexion</legend>
+            <div class="roleOptions">
+              <label>
+                <input type="radio" id="staffCashier" name="staffRole" value="cashier" checked>
+                <span><b><!-- icon:shopping-basket -->Caissier</b>Accès direct à la caisse, aux remises et aux remboursements. Aucun accès aux coûts ni au chiffre d’affaires.</span>
+              </label>
+              <label>
+                <input type="radio" id="staffAdmin" name="staffRole" value="owner">
+                <span><b><!-- icon:shield-check -->Administrateur</b>Accès complet à la gestion du restaurant, aux ventes, aux marges, aux produits et aux comptes de l’équipe.</span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="grid">
+            <label>Nom<input id="staffName" required maxlength="120"></label>
+            <label>Adresse e-mail<input id="staffEmail" type="email" required></label>
+            <label>Mot de passe<input id="staffPassword" type="password" minlength="12" maxlength="256" autocomplete="new-password" placeholder="12 caractères minimum" required></label>
+          </div>
+          <button>Créer l’accès</button>
+          <p id="staffResult" role="status"></p>
+        </form>
+        <article><h2>Comptes de l’équipe</h2><div id="staffRows"></div></article>
+      </section>
+    </main>
+  </div>
+  <main id="counter" hidden>
+    <details id="drawerTools">
+      <summary><!-- icon:banknote -->Service de caisse <span id="drawerLabel">Ouverture, dépenses et clôture</span></summary>
+      <p id="drawerStatus" role="status"></p>
+      <form id="floatForm" hidden>
+        <label>Fond de caisse (MAD)<input id="floatValue" inputmode="decimal" required placeholder="0,00" autocomplete="off"></label>
+        <button id="openService">Ouvrir le service</button>
+      </form>
+      <div class="cashPanels" id="drawerForms" hidden>
+        <form id="expenseForm">
+          <h2>Sortie d’espèces</h2>
+          <label>Dépense (MAD)<input id="expenseValue" inputmode="decimal" required autocomplete="off"></label>
+          <label>Motif<input id="expenseReason" required maxlength="256" autocomplete="off"></label>
+          <button id="postExpense">Enregistrer la dépense</button>
+        </form>
+        <form id="closeForm">
+          <h2>Fin de service</h2>
+          <label>Espèces comptées (MAD)<input id="blindValue" inputmode="decimal" required autocomplete="off"></label>
+          <label class="confirmation"><input type="checkbox" id="confirmClose" required>Je confirme le comptage et la fermeture de la caisse.</label>
+          <button id="closeService" class="quiet">Clôturer le service</button>
+        </form>
+      </div>
+      <button class="quiet" type="button" id="drawerReload">Actualiser le service</button>
+      <button type="button" id="drawerRetry" hidden>Réessayer la même opération</button>
+    </details>
+    <!-- till -->
+    <details id="adjustments">
+      <summary><!-- icon:undo -->Remboursement, annulation et tiroir</summary>
+      <p>Une annulation ne rembourse pas le client. Un remboursement ne remet pas les produits en stock.</p>
+      <details id="recentPicker" hidden>
+        <summary>Choisir un ticket récent de cette session</summary>
+        <div id="recentReferences"></div>
+      </details>
+      <label>Référence du ticket<textarea id="reference" rows="2" maxlength="256" placeholder="Collez la référence ou tapez le code RM sans tirets" spellcheck="false" autocomplete="off" autocapitalize="none"></textarea></label>
+      <div class="cashInputs">
+        <label>Remboursement (MAD)<input id="refundAmount" inputmode="decimal"></label>
+        <label>Motif obligatoire<input id="actionReason" maxlength="256"></label>
+      </div>
+      <div class="tools">
+        <button id="refund">Rembourser</button>
+        <button id="cancelTicket" class="quiet">Annuler le ticket</button>
+        <button id="drawer" class="quiet">Consigner une ouverture du tiroir</button>
+      </div>
+      <p role="status" id="actionStatus"></p>
+    </details>
+  </main>
+</div>
+<pre id="slip"></pre>
+</body>
+</html>

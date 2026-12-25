@@ -1,0 +1,14 @@
+**
+!package.json
+!package-lock.json
+!web/
+!web/**
+!src/
+!src/**
+!scripts/
+!scripts/serve.ts
+!scripts/remote.ts
+!scripts/start.ts
+!scripts/snapshot.ts
+!scripts/plans.ts
+!scripts/superadmin.ts

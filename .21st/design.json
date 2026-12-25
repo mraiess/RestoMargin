@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "project": {
+    "name": "restomargin",
+    "productType": "Restaurant checkout and owner reporting",
+    "stack": [
+      "HTML",
+      "CSS",
+      "JavaScript modules",
+      "TypeScript",
+      "SQLite"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "web/style.css",
+      "web/site.css"
+    ],
+    "components": [
+      "web/till.html",
+      "web/site.html",
+      "web/app.mjs",
+      "web/site.mjs"
+    ],
+    "assets": [
+      "web/burger.svg",
+      "web/icon.svg"
+    ],
+    "instructions": [
+      "AGENTS.md"
+    ]
+  },
+  "design": {
+    "colorMode": "light",
+    "colors": {
+      "ink": "#142f2b",
+      "rail": "#103e35",
+      "yellow": "#ffcb58",
+      "paper": "#f5f7f6",
+      "line": "#dfe7e2",
+      "green": "#066c54",
+      "muted": "#506960",
+      "danger": "#a73616",
+      "mint": "#e1f4eb",
+      "peach": "#ffead8",
+      "sky": "#dff1fa",
+      "lilac": "#eeeafd",
+      "rose": "#fce5e0",
+      "butter": "#fff2ca"
+    },
+    "typography": {
+      "family": "Manrope, system-ui, sans-serif"
+    },
+    "spacing": {},
+    "radius": {
+      "control": "10px",
+      "panel": "16px"
+    },
+    "shadows": {},
+    "motion": {},
+    "density": "comfortable"
+  },
+  "components": {
+    "installed": [
+      "Chart.js",
+      "Lucide",
+      "Manrope"
+    ],
+    "preferredPrimitives": [
+      "Native form controls",
+      "Details and summary",
+      "Local inline SVG"
+    ],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [
+      "Keep exact MAD values and visible keyboard focus",
+      "Keep business reports restricted to management",
+      "Support narrow screens and local assets"
+    ],
+    "avoid": [
+      "External fonts or remote image dependencies",
+      "Clipped ticket references"
+    ]
+  },
+  "decisions": [],
+  "evidence": [
+    {
+      "fact": "project.instructions",
+      "source": "AGENTS.md"
+    }
+  ],
+  "generatedAt": "2026-12-25T14:43:47.951Z"
+}

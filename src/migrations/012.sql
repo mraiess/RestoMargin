@@ -1,0 +1,9 @@
+CREATE TABLE platform_admin(
+  singleton INTEGER PRIMARY KEY CHECK(singleton=1), email TEXT NOT NULL UNIQUE,
+  salt TEXT NOT NULL, digest TEXT NOT NULL
+) STRICT;
+ALTER TABLE restaurants ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1));
+CREATE TABLE platform_log(
+  seq INTEGER PRIMARY KEY, at TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
+  tenant TEXT NOT NULL REFERENCES restaurants
+) STRICT;
