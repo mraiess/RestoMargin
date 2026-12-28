@@ -10,7 +10,7 @@ Use one of DONE, ACTIVE, READY, WAIT. The last field holds proof for completed w
 
 | ID | State | Deliverable and acceptance check | Evidence or dependency |
 |---|---|---|---|
-| RM-100 | ACTIVE | Publish the restaurant workflows, updated guides and interface screenshots to GitHub | Validate the committed links and images and confirm the published main branch |
+| RM-100 | DONE | Publish the restaurant workflows, updated guides and interface screenshots to GitHub | git ls-remote confirmed 700c573 on main. The staged tree passed 219 link checks with 46 linked screenshots |
 | RM-92 | DONE | Explain changes in margin, brief managers and classify dishes with ticket evidence | web/insight.mjs and web/site.mjs add margin explanations, actionable daily signals and menu classification. test/insight.test.mjs and test/site.test.mjs passed |
 | RM-93 | DONE | Model promotions using real menu, historical baskets and current stock | web/promotion.mjs models main and side offers with actual baskets and editable demand. test/insight.test.mjs verifies 45 and 46 MAD scenarios, caps and break-even cases |
 | RM-94 | DONE | Replay service events in time order for managers | src/report.ts and web/replay.mjs reconstruct events by date and shift. Replay, site and workspace tests passed including next-day refunds and owner access |
