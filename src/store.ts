@@ -1,3 +1,7 @@
+import {consume} from "./ingredients.ts"
+import {recipes,prepForSale,bundleCost} from "./combos.ts"
+import {sendToKitchen} from "./kitchen.ts"
+import {nextNumber} from "./orders.ts"
 import {requireDrawer} from "./drawer.ts"
 import {DatabaseSync} from "node:sqlite"
 import {readFileSync} from "node:fs"
@@ -25,7 +29,7 @@ export function openStore(path:string) {
     db.exec("PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON")
     transaction(db,()=>{
       const version = Number(db.prepare("PRAGMA user_version").get()!.user_version)
-      const migrations = ["001","002","003","004","005","006","007","008","009","010","011","012"]
+      const migrations = ["001","002","003","004","005","006","007","008","009","010","011","012","013","014","015","016","017","018"]
       if (version>migrations.length) throw Error("Newer database version")
       for (const file of migrations.slice(version)) {
         db.exec(readFileSync(new URL("./migrations/"+file+".sql",import.meta.url),"utf8"))
@@ -57,25 +61,41 @@ export function sell(db:DatabaseSync,session:Session,order:Order) {
     const {ticketId} = order
     const saved = findTicket(db,tenant,ticketId)
     const menu = new Map<string,Product>()
+    const parts:ReturnType<typeof recipes>=saved?new Map():recipes(db,tenant)
     if (!saved) {
-      const lookup = db.prepare("SELECT name,price,cost,stock,version FROM menu JOIN product_meta USING(tenant,sku) WHERE tenant=? AND sku=?")
+      const lookup = db.prepare("SELECT name,price,cost,stock,tracked,available,version FROM menu JOIN product_meta USING(tenant,sku) WHERE tenant=? AND sku=?")
       for (const {sku,version} of order.lines) {
         const product = lookup.get(tenant,sku)
         if (version!==undefined && product?.version!==version) throw Error("Product conflict")
+        if (product && parts.has(sku)) product.cost=bundleCost(parts.get(sku)!)
         if (product) menu.set(sku,product as Product)
       }
     }
     const result = checkout(menu,order,saved,actor)
-    const {ticket,posting} = result
+    const {posting} = result
+    const ticket:Ticket=result.ticket
     if (!posting) return ticket.receipt
+    const active=db.prepare("SELECT * FROM order_queue WHERE tenant=? AND id=?").get(tenant,ticketId)
+    if (active?.version!==order.orderVersion || (active && active.operator!==actor.id) ||
+        db.prepare("SELECT seq FROM changes WHERE tenant=? AND kind='discard' AND reference=?").get(tenant,ticketId)) throw Error("Order conflict")
     requireDrawer(db,session)
+    ticket.receipt.number=Number(active?.number??nextNumber(db,tenant))
+    if (active) {
+      ticket.receipt.startedAt=String(active.at)
+      db.prepare("DELETE FROM order_queue WHERE tenant=? AND id=?").run(tenant,ticketId)
+    }
     const update = db.prepare("UPDATE menu SET stock=? WHERE tenant=? AND sku=?")
-    for (const [sku,item] of result.catalog) {
-      update.run(item.stock,tenant,sku)
-      auditChange(db,session,"stock",sku,"Vente",{ticketId,delta:item.stock-menu.get(sku)!.stock,balance:item.stock,name:item.name})
+    const {demand,prepItems}=prepForSale(menu,parts,ticket.receipt.items,ticket.receipt.preparation?.extras??[])
+    consume(db,session,[...demand].map(([sku,{qty}])=>({sku,quantity:qty})),ticketId)
+    for (const [sku,{product,qty}] of demand) {
+      if (!product.tracked) continue
+      const balance=product.stock-qty
+      update.run(balance,tenant,sku)
+      auditChange(db,session,"stock",sku,"Vente",{ticketId,delta:-qty,balance,name:product.name})
     }
     db.prepare("INSERT INTO tickets VALUES (?,?,?,?,?,?)")
-      .run(tenant,ticketId,actor.id,new Date().toISOString(),JSON.stringify(ticket),posting.cost)
+      .run(tenant,ticketId,actor.id,new Date().toISOString(),JSON.stringify({...ticket,prepItems:ticket.receipt.items.some(p=>parts.has(p.sku))?prepItems:undefined,costs:ticket.receipt.items.map(line=>menu.get(line.sku)!.cost*line.quantity)}),posting.cost)
+    sendToKitchen(db,tenant,ticketId,ticket.receipt.number)
     db.prepare("INSERT INTO cash VALUES (?,?,?,?)")
       .run(tenant,ticketId,"sale:"+ticketId,posting.drawerIncrease)
     if (result.audit) append(db,tenant,"discount:"+ticketId,result.audit)
@@ -111,6 +131,9 @@ export function record(db:DatabaseSync,session:Session,eventId:string,action:Act
       .all(tenant,ticketId??null).map(row=>JSON.parse(String(row.event)))
     const event = act(actor,action,ticket,history)
     if (action.kind!=="cancel") requireDrawer(db,session)
+    if(action.kind==="cancel" && ticketId) {
+      db.prepare("UPDATE kitchen SET stage=4,version=version+1 WHERE tenant=? AND ticket=? AND stage<3").run(tenant,ticketId)
+    }
     append(db,tenant,id,event)
     return event
   })

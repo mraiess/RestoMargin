@@ -1,3 +1,4 @@
+import {tr} from "./language.mjs"
 export function recoveryControls(document,request,hash) {
   const get=id=>document.getElementById(id)
   if (get("recovery").hidden) return
@@ -5,13 +6,13 @@ export function recoveryControls(document,request,hash) {
     get(id).onclick=async ()=>{
       const email=get("email").value.trim()
       if (!email) {
-        get("delivery").textContent="Indiquez votre adresse e-mail."
+        get("delivery").textContent=tr("Indiquez votre adresse e-mail.")
         return
       }
       get(id).disabled=true
       try {
         await request("request-link",{email,purpose})
-        get("delivery").textContent="Si ce compte est éligible, vous recevrez un e-mail."
+        get("delivery").textContent=tr("Si ce compte est éligible, vous recevrez un e-mail.")
       } catch(error) {get("delivery").textContent=error.message}
       finally {get(id).disabled=false}
     }
@@ -23,7 +24,7 @@ export function recoveryControls(document,request,hash) {
   get("linkForm").hidden=false
   get("newPasswordLabel").hidden=!password
   get("newPassword").required=password
-  get("linkTitle").textContent=password?"Réinitialiser le mot de passe":"Vérifier votre adresse"
+  get("linkTitle").textContent=password?tr("Réinitialiser le mot de passe"):tr("Vérifier votre adresse")
   get("back").onclick=()=>{
     get("newPassword").value=""
     get("auth").hidden=false
@@ -38,9 +39,9 @@ export function recoveryControls(document,request,hash) {
       await request("consume-link",data)
       get("newPassword").value=""
       get("newPasswordLabel").hidden=get("confirmLink").hidden=true
-      get("linkStatus").textContent=password?"Mot de passe modifié. Reconnectez-vous.":"Adresse vérifiée."
+      get("linkStatus").textContent=password?tr("Mot de passe modifié. Reconnectez-vous."):tr("Adresse vérifiée.")
     } catch {
-      get("linkStatus").textContent="Lien invalide ou expiré. Demandez un nouveau lien."
+      get("linkStatus").textContent=tr("Lien invalide ou expiré. Demandez un nouveau lien.")
       get("confirmLink").disabled=false
     }
   }

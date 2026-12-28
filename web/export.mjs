@@ -1,3 +1,4 @@
+import {tr} from "./language.mjs"
 const calendar=new Intl.DateTimeFormat("en-CA",{
   timeZone:"Africa/Casablanca",year:"numeric",month:"2-digit",day:"2-digit"
 })
@@ -9,9 +10,10 @@ export function day(iso) {
 // A product filter selects whole tickets. Discounts and refunds have no per-item allocation.
 export function filterTickets(rows,query,from,to) {
   const needle=query.toLowerCase().trim()
-  return rows.filter(({at,operator,receipt})=>{
-    const date=day(at)
+  return rows.filter(({at,local,operator,receipt})=>{
+    const date=local?.slice(0,10)??day(at)
     if ((from && date<from) || (to && date>to)) return false
+    if (/^#\d+$/.test(needle)) return "#"+receipt.number===needle
     return [operator,receipt.ticketId,...receipt.items.flatMap(line=>[line.sku,line.name])]
       .some(value=>value.toLowerCase().includes(needle))
   })
@@ -32,10 +34,11 @@ function field(value) {
   return '"'+safe.replaceAll('"','""')+'"'
 }
 export function csv(rows) {
-  const header="Ticket,Date Casablanca,Instant UTC,Caissier,Ventes MAD,Remboursements MAD,Ventes nettes MAD,Coût MAD,Marge brute MAD"
-  return [header,...rows.map(({at,operator,receipt,cash,cost,margin})=>[
-    field(receipt.ticketId),day(at),at,field(operator),
-    ...[receipt.total,receipt.total-cash,cash,cost,margin].map(n=>(n/100).toFixed(2))
+  const header=tr("Ticket,Date Casablanca,Instant UTC,Caissier,Ventes MAD,Remboursements MAD,Ventes nettes MAD,Coût MAD,Marge brute MAD,Commande,Heure Casablanca")
+  return [header,...rows.map(({at,local,operator,receipt,cash,cost,margin})=>[
+    field(receipt.ticketId),local?.slice(0,10)??day(at),at,field(operator),
+    ...[receipt.total,receipt.total-cash,cash,cost,margin].map(n=>(n/100).toFixed(2)),
+    receipt.number??"",local?.slice(11,16)??""
   ].join(","))].join("\r\n")
 }
 

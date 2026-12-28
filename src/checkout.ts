@@ -13,10 +13,10 @@ export function parsePreparation(input:unknown):Preparation {
   return {channel,extras:ids,without:without===""?"":text(without).trim(),note:note===""?"":text(note).trim()}
 }
 
-export type Order = {preparation?:Preparation,ticketId:string, lines:(Line & {version?:number})[], tender:number, discount?:Adjustment}
+export type Order = {orderVersion?:number,preparation?:Preparation,ticketId:string, lines:(Line & {version?:number})[], tender:number, discount?:Adjustment}
 export type Ticket = {
   key:string
-  receipt:ReturnType<typeof cashSale>["receipt"] & {ticketId:string,preparation?:Preparation}
+  receipt:ReturnType<typeof cashSale>["receipt"] & {ticketId:string,preparation?:Preparation,number?:number,startedAt?:string}
 }
 
 // Caller looks up the ticket and persists new postings in the same transaction.

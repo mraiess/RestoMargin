@@ -41,7 +41,10 @@ test("search, edit basket, pay, retry lost response and show sold out",async t=>
   assert.ok(find("#pay").disabled)
   input("#tender","50")
   assert.equal(find("#change").textContent,"15.00 MAD")
+  find("#jumpTicket").click()
   await find("#pay").onclick()
+  assert.ok(!find("#caisse").classList.contains("ticketOpen"))
+  assert.match(find("#message").textContent,/incertain/)
   assert.ok(find("#tender").disabled)
   assert.ok(find("#items button[aria-label='Retirer Tacos']").disabled)
   assert.ok(find("#items button[aria-label='Ajouter Tacos']").disabled)
@@ -145,21 +148,29 @@ test("storage failure blocks payment and menu failure preserves confirmed change
   const send = (path,init)=>serve(new Request("http://localhost"+path,init))
   const {document} = parseHTML(await (await send("/")).text())
   const get = id=>document.getElementById(id)
-  let writable = false,requests = 0
+  let writable = false,requests = 0,waitingOrders
   mount(document,(path,init)=>{
-    if (path==="/api/menu" && requests++>0) throw Error("offline")
+    if (path==="/api/menu" && requests++>0) {
+      waitingOrders=get("orderCount").textContent
+      throw Error("offline")
+    }
     return send(path,init)
   },undefined,{getItem(){},removeItem(){},setItem(){if (!writable) throw Error("full")}})
   get("token").value="secret"
   await get("login").onsubmit({preventDefault(){}})
   get("products").querySelector("button").click()
+  await get("hold").onclick()
+  assert.equal(get("orderCount").textContent,"1")
+  get("held").querySelector("button").click()
   get("tender").value="50"
   get("tender").oninput()
   await get("pay").onclick()
+  assert.equal(get("orderCount").textContent,"1")
   assert.equal(db.prepare("SELECT count(*) n FROM tickets").get().n,0)
   writable = true
   await get("pay").onclick()
   assert.equal(db.prepare("SELECT count(*) n FROM tickets").get().n,1)
+  assert.equal(waitingOrders,"0")
   assert.match(get("message").textContent,/15.00 MAD.*Rechargez/)
   assert.ok(get("pay").disabled)
 })

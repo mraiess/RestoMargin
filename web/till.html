@@ -1,6 +1,7 @@
   <p id="message" role="status"></p>
   <div id="lastReceipt" hidden>
     <div><b>Dernier ticket encaissé</b><div id="confirmationRef"></div></div>
+    <button id="customerReceipt" class="quiet" hidden><!-- icon:qr-code -->Ticket client</button>
     <button id="useReceipt" type="button" class="quiet" hidden><!-- icon:undo -->Annulation ou remboursement…</button>
   </div>
   <button id="print" hidden>Imprimer le bon cuisine</button>
@@ -18,7 +19,19 @@
         <h1>Caisse</h1>
         <span id="productCount"></span>
       </div>
+      <div class="menuActions">
       <div class="saleSearch"><!-- icon:search --><input id="search" type="search" aria-label="Rechercher un produit ou un code" placeholder="Rechercher un produit ou un code"></div>
+      <button type="button" id="favoriteEdit" class="quiet" aria-pressed="false" title="Choisir mes favoris" aria-label="Choisir mes favoris"><!-- icon:star --></button>
+      <button type="button" id="menuReload" class="quiet" title="Actualiser le menu" aria-label="Actualiser le menu"><!-- icon:refresh-cw --></button>
+      </div>
+      <p id="menuNotice" role="status"></p>
+      <p id="favoriteHelp" hidden>Touchez les plats à épingler, puis l’étoile pour terminer.</p>
+      <details id="orderQueue">
+        <summary>Commandes en cours <b id="orderCount">0</b></summary>
+        <p id="noOrders">Aucune commande en cours.</p>
+        <div id="held"></div>
+        <button type="button" id="reloadOrders" class="quiet">Actualiser les commandes</button>
+      </details>
       <template id="productIcons"><!-- icon:utensils --><!-- icon:cup-soda --><!-- icon:sandwich --><!-- icon:pizza --><!-- icon:salad --><!-- icon:ice-cream-cone --></template>
       <template id="dishArt">
         <svg data-dish="fries" viewBox="0 0 160 110">
@@ -94,16 +107,22 @@
         </svg>
       </template>
       <div id="categories" aria-label="Catégories"></div>
+      <div id="eta" hidden></div>
       <div id="products"></div>
       <button type="button" id="jumpTicket" hidden><!-- icon:shopping-basket --><span>Voir le ticket</span><b id="jumpTotal"></b></button>
     </section>
     <aside id="ticketPanel" aria-label="Ticket en cours" tabindex="-1">
-      <div class="row ticketTitle"><h2><!-- icon:receipt-text -->Ticket en cours</h2><span id="unitBadge"></span></div>
+      <div class="row ticketTitle"><button type="button" id="backMenu" aria-label="Retour au menu"><!-- icon:arrow-left --></button><h2><!-- icon:receipt-text -->Ticket en cours <span id="editingNumber"></span></h2><span id="unitBadge"></span></div>
       <div id="channel" role="group" aria-label="Service">
         <button id="dineIn" type="button" aria-pressed="true">Sur place</button>
         <button id="takeaway" type="button" aria-pressed="false">À emporter</button>
       </div>
+      <small id="counterStatus" role="status"></small>
+      <div class="billBody">
+      <button id="upsell" type="button" hidden></button>
       <div id="items"></div>
+      <button type="button" class="quiet" id="hold"><!-- icon:pause --><span id="holdText">Mettre en attente</span></button>
+      <button type="button" id="discard" class="quiet" hidden>Abandonner la commande</button>
       <template id="emptyBasket"><!-- icon:shopping-basket --><b>Ticket vide</b><small>Choisissez un produit pour commencer.</small></template>
       <details id="instructions">
         <summary>Suppléments et consignes</summary>
@@ -117,11 +136,14 @@
         <label>Remise (MAD)<input id="discount" inputmode="decimal"></label>
         <label>Motif obligatoire<input id="discountReason" maxlength="256"></label>
       </details>
+      </div>
+      <div class="payment">
       <p class="row saleTotal"><b>Total</b><strong id="total"></strong></p>
       <label for="tender">Espèces reçues (MAD)</label>
       <input id="tender" inputmode="decimal" placeholder="0.00">
       <div id="cashKeys"><button id="exact">Appoint</button><button>50</button><button>100</button><button>200</button></div>
-      <p class="row">À rendre <strong id="change"></strong></p>
+      <p class="row" id="changeRow" role="status"><span id="changeLabel">À rendre</span><strong id="change"></strong></p>
       <button id="pay" disabled>Encaisser</button>
+      </div>
     </aside>
   </div>

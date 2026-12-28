@@ -1,3 +1,4 @@
+import {configure} from "./preferences.ts"
 import {openStore,sell,record} from "./store.ts"
 import {saveProduct} from "./catalog.ts"
 
@@ -32,7 +33,7 @@ export function sampleRestaurant() {
     }
   }
   products.forEach(([name,category,price,cost],i)=>{
-    saveProduct(db,owner,{sku:"A0"+i,name,category,price,cost,stock:counts[i]+[9,13,24,4,0,38][i],version:0,reason:"Stock initial"})
+    saveProduct(db,owner,{sku:"A0"+i,name,category,price,cost,stock:category==="Boissons"?counts[i]+(i===3?4:38):null,version:0,reason:"Stock initial"})
   })
   const setDate=db.prepare("UPDATE tickets SET at=? WHERE tenant='sample' AND id=?")
   orders.forEach(({sku,quantity,at},i)=>{
@@ -44,6 +45,14 @@ export function sampleRestaurant() {
       db.prepare("UPDATE audit SET event=json_set(event,'$.at',?) WHERE ticket=?").run(at,ticketId)
     }
   })
+  // Completed practice orders give the demo a queue history. No pickup links remain valid.
+  const done=db.prepare("UPDATE kitchen SET stage=3,started=?,ready=?,collected=?,expires=0 WHERE ticket=?")
+  orders.forEach(({at},i)=>{
+    const stamp=(offset:number)=>new Date(Date.parse(at)+offset*60000).toISOString()
+    done.run(stamp(1),stamp(6+i%5),stamp(11),"AT-"+(1000+i))
+  })
+  configure(db,owner,{accent:"pine",logo:"",footer:"",rules:[["A01","A02"]],version:0})
+  db.exec("UPDATE product_meta SET available=0 WHERE sku='A04'")
   db.exec(`UPDATE changes SET at=(SELECT at FROM tickets WHERE id=json_extract(changes.details,'$.ticketId'))
     WHERE json_extract(details,'$.ticketId') IS NOT NULL;
     UPDATE changes SET at=(SELECT min(at) FROM tickets) WHERE json_extract(details,'$.ticketId') IS NULL`)

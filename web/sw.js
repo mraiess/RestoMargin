@@ -1,6 +1,6 @@
 // Public assets only. Never cache authenticated responses, credentials or reports.
-const cacheName="restomargin-shell-v12"
-const assets=["/","/site.mjs","/site.css","/app.mjs","/style.css","/burger.svg","/analytics.mjs",
+const cacheName="restomargin-shell-v17"
+const assets=["/customize.mjs","/inventory.mjs","/replay.mjs","/promotion.mjs","/insight.mjs","/performance.mjs","/screens.mjs","/language.mjs","/qr.js","/scan.js","/","/site.mjs","/site.css","/app.mjs","/style.css","/burger.svg","/analytics.mjs",
   "/cash.mjs","/shift.mjs","/operations.mjs","/recovery.mjs","/export.mjs","/chart.js","/manrope.woff2","/manifest.webmanifest",
   "/icon.svg","/icon-192.png","/icon-512.png"]
 self.addEventListener("install",event=>{

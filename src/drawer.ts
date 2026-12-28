@@ -1,3 +1,4 @@
+import {casablanca} from "./calendar.ts"
 import {createHmac,randomBytes,randomUUID} from "node:crypto"
 import type {DatabaseSync} from "node:sqlite"
 import {reconcile} from "./shift.ts"
@@ -51,7 +52,7 @@ export function readDrawer(db:DatabaseSync,session:Session) {
       WHERE c.tenant=? AND c.kind='shift' ORDER BY c.seq DESC LIMIT 100`).all(session.tenant)
       .map(({at,operator,reason,details})=>{
         const {kind,value,opening,expenses,expected,difference}=JSON.parse(String(details))
-        return {at,operator,reason,kind,value,opening,expenses,expected,difference}
+        return {at,local:casablanca(at),operator,reason,kind,value,opening,expenses,expected,difference}
       })
     return {state,revision,history}
   })
@@ -86,6 +87,7 @@ export function changeDrawer(db:DatabaseSync,session:Session,input:unknown) {
     } else if (kind==="expense" && state==="open") {
       auditChange(db,session,"shift",id,reason,{...details,state,expenses:cents(expenses+value)})
     } else if (kind==="close" && state==="open") {
+      if (db.prepare("SELECT 1 FROM order_queue WHERE tenant=? LIMIT 1").get(tenant)) throw Error("Order conflict")
       const moves=db.prepare(`SELECT c.delta FROM stream s JOIN cash c ON c.tenant=s.tenant AND c.movement=s.id
         WHERE s.tenant=? AND s.kind='cash' AND s.seq>? ORDER BY s.seq`).all(tenant,cursor)
       const totals=reconcile(opening,[...moves.map(m=>Number(m.delta)),-expenses],value)

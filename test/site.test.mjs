@@ -103,6 +103,8 @@ test("cashier discount, refund retry, cancellation and drawer audit",async t=>{
   get("refundAmount").value="10"
   get("actionReason").value="Retour"
   await get("refund").onclick()
+  assert.match(get("reviewText").textContent,/30.00 MAD/)
+  await get("confirmAction").onclick()
   assert.ok(get("refundAmount").disabled)
   assert.ok(get("useReceipt").disabled)
   assert.ok(get("recentReferences").querySelector("button").disabled)
@@ -111,7 +113,8 @@ test("cashier discount, refund retry, cancellation and drawer audit",async t=>{
   assert.equal(db.prepare("SELECT sum(delta) n FROM cash").get().n,2000)
   get("actionReason").value="Erreur"
   await get("cancelTicket").onclick()
-  get("actionReason").value="Comptage"
+  await get("confirmAction").onclick()
+  get("drawerReason").value="Comptage"
   await get("drawer").onclick()
   assert.equal(db.prepare("SELECT count(*) n FROM audit").get().n,4)
   assert.equal(db.prepare("SELECT stock FROM menu").get().stock,0)
@@ -217,4 +220,44 @@ test("a new payment cannot retarget a refund draft, and a chosen ticket can be r
   await get("logout").onclick()
   assert.ok(get("lastReceipt").hidden)
   assert.equal(get("recentReferences").textContent,"")
+})
+
+test("unlimited menu, favorites and held orders preserve options without recording a payment",async t=>{
+  const {get}=await setupSite(t)
+  await get("previewTill").onclick({preventDefault(){}})
+  const taco=()=>get("products").querySelector('[data-sku="A01"]')
+  taco().click();taco().click()
+  assert.equal(get("total").textContent,"70.00 MAD")
+  get("takeaway").click()
+  get("orderNote").value="Bien cuit"
+  get("tender").value="50";get("tender").oninput()
+  assert.equal(get("change").textContent,"20.00 MAD")
+  assert.equal(get("changeLabel").textContent,"Il manque")
+  await get("hold").onclick()
+  assert.ok(get("lastReceipt").hidden)
+  assert.equal(get("total").textContent,"0.00 MAD")
+  get("held").querySelector("button").click()
+  assert.equal(get("takeaway").getAttribute("aria-pressed"),"true")
+  assert.equal(get("orderNote").value,"Bien cuit")
+  assert.equal(get("total").textContent,"70.00 MAD")
+  get("exact").click()
+  await get("pay").onclick()
+  assert.match(get("message").textContent,/70.00 MAD/)
+  assert.equal(taco().disabled,false)
+  assert.equal(get("held").childElementCount,0)
+})
+
+test("owner builds a combo from the current menu and sees the markdown and gross margin",async t=>{
+  const {get,submit}=await setupSite(t)
+  await get("preview").onclick({preventDefault(){}})
+  get("nav-catalog").click()
+  get("addCombo").click()
+  assert.equal(get("stockField").hidden,true)
+  assert.equal(get("stockHint").hidden,true)
+  for(const sku of ["A01","A02"]) get("parts").querySelector('[data-part="'+sku+'"]').value="1"
+  get("price").value="45"
+  get("price").oninput()
+  assert.match(get("comboQuote").textContent,/26.00 MAD/)
+  await submit("product",{productName:"Midi"})
+  assert.match(get("productRows").textContent,/Midi/)
 })

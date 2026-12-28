@@ -1,4 +1,50 @@
-# RestoMargin website diagnostic · 25 December 2026
+# RestoMargin website diagnostics
+
+## Restaurant operations · 28 December 2026
+
+The [illustrated walkthrough](restaurant-tools.md) covers RM-92 through RM-99. The earlier diagnostic entries below refer to previous builds.
+
+| Area | Reproducible evidence |
+| --- | --- |
+| Money and reporting | `test/insight.test.mjs` reconciles volume, mix, prices, costs, discounts and refunds to the actual margin change. The meal simulation checks the 45 MAD and 46 MAD outcomes. The independent example passed all 9,610 cases in `node docs/offer/check.mjs`. |
+| Shared ingredients | `test/inventory.test.ts` verifies a rejected overdraw, combined recipe consumption, stale refills, isolation, unchanged dish costs and retry handling. A 40 g component used twice leaves 20 g from a 100 g count. In `test/store.test.ts` two simultaneous sales compete for 40 g. Only one payment and one kitchen order are created. |
+| Checkout and kitchen | `test/service.test.ts` verifies stale menu displays, role restrictions, held orders, expiry, backlog, rush and forecast capture. Chromium confirmed that a 49 MAD order paid with 50 MAD showed 1 MAD change, the customer saw no kitchen note, and the same number survived a hold and payment. |
+| Monitoring and recovery | `test/platform.test.ts` and `test/backup.test.ts` cover roles, missing, stale and failed backup attempts, pending synchronization and stale acknowledgements. `npm run staging` passed on the packaged HTTPS service. Restoring preserved kitchen progress, recipe, ingredient count, branding and cash while clearing the source file’s backup indicator. |
+| Upgrade | Created private snapshots before and after moving from schema 17 to 18. Validated a trial copy, then the running store. Counts matched across all 22 existing tables. Integrity and foreign keys passed. |
+| Interface | All 14 scenarios in `npm run browser` passed. An additional live check found contrast issues during theme changes and on refill buttons. Removed the background transition and corrected the refill text. Sampled axe checks then passed. No horizontal overflow in the sampled cashier, customer and owner flows at 320, 375, 768 and 1366 px. The local 21st review reported 79 suggestions, zero errors and zero warnings. |
+
+`npm run check` passed 84 tests, type checking, lint, board checks and build. To regenerate the ten Atlas Café screenshots, run `RM_GALLERY=1 node --test --test-name-pattern="restaurant operations" test/browser.mjs` in the source tree with dev dependencies installed. The scenario uses a fresh temporary restaurant. The two [rush screenshots](restaurant-tools.md#kitchen) use the French cashier demo. Pay for three sample orders, move one into cooking and one to ready, then enable **Rush · 15 min**. Capture the kitchen board and the till after its next refresh. Select **Fin du rush** and sign out. No physical devices, external mail or production deployment were tested in this pass.
+
+## Live service and manager tools · 28 December 2026
+
+Repeat the [paid service walkthrough](live-service.md) with synthetic accounts. All results below use local software and emulated devices. The closing `npm run check` passed 72 tests, TypeScript, lint, task validation and the archive build.
+
+| Check | Evidence |
+|---|---|
+| Orders and privacy | `test/service.test.ts` covers unpaid orders, payment retry, simultaneous version conflicts, full refunds, cancellation, rejected undo after cancellation, session revocation and expiry. The customer link reveals one restaurant name, number and stage. |
+| Stock and costs | A manager recorded a loss that reduced available meals from two to one. Stale checkout failed without a kitchen order. After refill the cashier sold two meals for 90 MAD, the kitchen received two tacos and two fries, and the owner saw 55 MAD gross margin. Changing component costs leaves the paid snapshot intact. |
+| Manager tools | `test/analytics.test.mjs` covers margin scenarios, hourly waits, missing timings and cancellations. `test/platform.test.ts` verifies one-way grants, primary-owner scope, excluded ticket details, revocation and suspension. |
+| Chromium | All 13 scenarios passed with `npm run browser`. The tests include an independent customer browser, kitchen and pickup tabs, one-use pairing, refusal of a replayed code, and a refund lookup from a complete two-code receipt. Sampled axe checks passed on the three live screens and management views. |
+| Running site | On port 3200, a French demo held an order, resumed it, added a second unit, paid once, followed the same number through ready and collection, then signed out. The one-page Chromium PDF contained the number, full reference and tracking section. ZBar decoded both codes on a single rendering, including the same reference as the printed text. |
+| Migration and recovery | A private snapshot copy upgraded from schema 14 to 17. Counts across all 19 original tables matched and SQLite integrity and foreign keys passed. The live local database then passed the same integrity checks. `npm run staging` verified the HTTPS package, restart and restore with cooking stage, checked lines and the customer link preserved. The original screen key stopped working. |
+| Design and guides | Local 21st review found zero errors or warnings. The 79 suggestions concern 78 color literals and one uppercase screen label. The guides link all 34 screenshots, with no active pairing codes. |
+
+Physical tablet and TV pairing, phone cameras, paper output, operator timing and public hosting remain unverified. The default loopback address only works on the host computer.
+
+## Menu and numbered orders · 28 December 2026
+
+Use the [interface guide](interfaces.md#numbered-orders) to repeat the cashier workflow. For a cross-role test, sign in to two accounts in the same test restaurant. The temporary demos have separate data.
+
+| Check | Result |
+|---|---|
+| Cashier and manager | In test/browser.mjs, a manager created an unlimited dish at 35 MAD with a cost of 14.50 MAD. Two taps produced one order for 70 MAD. Reloading preserved the saved order. Confirmed payment removed it. The manager could select the matching hour and see 41 MAD gross margin and 35 MAD after a 6 MAD expense. |
+| Recovery | test/api.test.ts and test/web.test.mjs cover declined payment, lost responses, stale edits, interrupted menu refresh and retries. The cashier sees the result above the mobile ticket. A search for `#1` excludes `#10` in test/export.test.mjs. |
+| Receipts | Chromium decoded the displayed QR from a screenshot. A 390 × 844 browser check confirmed that the customer receipt PDF contained the order number and full reference. Physical printing and phone-camera performance remain untested. |
+| Migration | A private copy of the version 12 database upgraded to version 14 with all 17 existing table counts preserved and clean SQLite integrity and foreign key checks. The staging drill exercised HTTPS, backup and restore. |
+| Interface | The French and English views were exercised in Chromium, including dark mode and sampled axe checks. The 21st local review found 63 hardcoded-color suggestions and no errors or warnings. |
+| Dependencies | `npm ls --depth=0` passed and `npm audit` reported zero known vulnerabilities on the current lockfile at the time of the check. |
+
+## Earlier results · 25 December 2026
 
 **Local review passed.** The primary defect found was a refund draft that could switch tickets after a new sale. A regression test reproduced the mismatch before the fix. The corrected form keeps the reference, reason and amount together. All checks below used synthetic data.
 

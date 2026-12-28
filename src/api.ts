@@ -1,3 +1,4 @@
+import {hold,openOrders} from "./orders.ts"
 import {fields,text,cents,reply} from "./validation.ts"
 import {pending} from "./sync.ts"
 import {report} from "./report.ts"
@@ -8,12 +9,13 @@ import {parsePreparation,type Order} from "./checkout.ts"
 import type {Action} from "./actions.ts"
 
 function parseOrder(input:unknown):Order {
-  const {lines,tender,ticketId,discount,preparation} = fields(input,["lines","tender","ticketId","discount","preparation"])
+  const {lines,tender,ticketId,discount,preparation,orderVersion} = fields(input,["lines","tender","ticketId","discount","preparation","orderVersion"])
   if (!Array.isArray(lines) || lines.length>500) throw Error("Invalid lines")
   const order:Order = {ticketId:text(ticketId),tender:cents(tender),lines:lines.map(line=>{
     const {sku,quantity,version} = fields(line,["sku","quantity","version"])
     return {sku:text(sku),quantity:cents(quantity),version:version===undefined?undefined:cents(version)}
   })}
+  if (orderVersion!==undefined) order.orderVersion=cents(orderVersion)
   if (preparation!==undefined) order.preparation=parsePreparation(preparation)
   if (discount!==undefined) {
     const {value,reason} = fields(discount,["value","reason"])
@@ -40,9 +42,14 @@ export function api(db:DatabaseSync,sessions:ReadonlyMap<string,Session>) {
         if (actor.role==="owner") return reply({role:actor.role})
         const origin = db.prepare("SELECT id FROM origin").get()!.id
         const recoveryKey = JSON.stringify([origin,session.tenant,actor.id])
-        return reply({role:actor.role,pending:pending(db,session.tenant),recoveryKey})
+        return reply({role:actor.role,pending:pending(db,session.tenant),recoveryKey,orders:openOrders(db,session)})
       }
       if (session.reportOnly && (path!=="/api/report" || request.method!=="GET")) return reply({error:"Forbidden"},403)
+      if (path==="/api/orders") {
+        if (request.method==="GET") return reply(openOrders(db,session))
+        if (request.method==="POST" && request.headers.get("content-type")?.startsWith("application/json")) return reply(hold(db,session,await request.json()))
+        return reply({},405)
+      }
       if (request.method==="GET" && path==="/api/menu") {
         return reply(db.prepare("SELECT sku,name,price,stock FROM menu WHERE tenant=? ORDER BY sku").all(session.tenant))
       }
@@ -53,7 +60,11 @@ export function api(db:DatabaseSync,sessions:ReadonlyMap<string,Session>) {
         const raw = await request.text()
         if (raw.length>65536) return reply({},413)
         const input = JSON.parse(raw)
-        if (path==="/api/checkout") return reply(sell(db,session,parseOrder(input)))
+        if (path==="/api/checkout") {
+          const receipt=sell(db,session,parseOrder(input))
+          const tracking=db.prepare("SELECT tracking FROM kitchen WHERE tenant=? AND ticket=?").get(session.tenant,receipt.ticketId)?.tracking
+          return reply({...receipt,tracking})
+        }
         const {action,ticketId,eventId} = fields(input,["action","ticketId","eventId"])
         return reply(record(db,session,text(eventId),parseAction(action),ticketId===undefined?undefined:text(ticketId)))
       }

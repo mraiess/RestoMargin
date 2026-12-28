@@ -16,3 +16,11 @@ test("Casablanca calendar, whole-ticket reconciliation and spreadsheet safety",(
   assert.match(data,/50\.00/)
   assert.equal(data.split("\r\n").length,2)
 })
+
+test("manager order number search is exact and exports the Casablanca payment time",()=>{
+  const row={at:"2026-12-01T23:30:00.000Z",local:"2026-12-02T00:30",operator:"Cashier",cash:5000,margin:3000,cost:2000,
+    receipt:{number:1,ticketId:"T1",total:5000,items:[{sku:"A",name:"Tacos"}]}}
+  const other={...row,receipt:{...row.receipt,number:10}}
+  assert.deepEqual(filterTickets([other,row]," #1 ","",""),[row])
+  assert.match(csv([row]),/,1,00:30$/)
+})

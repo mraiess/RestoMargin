@@ -1,5 +1,5 @@
 // Local domain prototype. Prices and purchase costs are integer centimes.
-export type Product = { name: string, price: number, cost: number, stock: number }
+export type Product = { name: string, price: number, cost: number, stock: number, tracked?:number, available?:number }
 export type Line = { sku: string, quantity: number }
 export type Operator = "cashier" | "owner"
 export function allowed(role: Operator, action: string) {
@@ -29,8 +29,11 @@ export function cashSale(catalog: ReadonlyMap<string, Product>, lines: Line[], t
   for (const [sku, quantity] of requested) {
     const product = catalog.get(sku)
     if (!product) throw Error("Unknown product")
-    if (amount(product.stock) < quantity) throw Error("Insufficient stock: " + sku)
-    next.set(sku, {...product, stock: product.stock - quantity})
+    if (product.available===0) throw Error("Product conflict")
+    if (product.tracked!==0) {
+      if (amount(product.stock) < quantity) throw Error("Insufficient stock: " + sku)
+      next.set(sku, {...product, stock: product.stock - quantity})
+    }
     total = amount(total + quantity * amount(product.price))
     cost = amount(cost + quantity * amount(product.cost))
     items.push({sku, name: product.name, quantity, unitPrice: product.price})

@@ -1,3 +1,4 @@
+import {tr} from "./language.mjs"
 import {mad,tender} from "./app.mjs"
 
 export function shiftControls(document,request,storage,eventKey) {
@@ -14,7 +15,7 @@ export function shiftControls(document,request,storage,eventKey) {
   }
   function lock() {
     if (closed!==undefined) visibility()
-    for (const node of panel.querySelectorAll("input,button")) node.disabled=busy || !!pending
+    for (const node of panel.querySelectorAll("form input,form button,#drawerReload")) node.disabled=busy || !!pending
     get("drawerRetry").hidden=!pending
     get("drawerRetry").disabled=busy
   }
@@ -22,7 +23,7 @@ export function shiftControls(document,request,storage,eventKey) {
     if (closed===isClosed) return visibility()
     closed=isClosed
     visibility()
-    get("drawerLabel").textContent=closed?"Caisse fermée":"Ouverture, dépenses et clôture"
+    get("drawerLabel").textContent=closed?tr("Caisse fermée"):tr("Ouverture, dépenses et clôture")
     if (closed || pending) panel.open=true
   }
   async function refresh(message="") {
@@ -34,26 +35,26 @@ export function shiftControls(document,request,storage,eventKey) {
       if (revision!==result.revision && get("blindValue").value) {
         get("blindValue").value=""
         get("confirmClose").checked=false
-        message="La caisse a changé. Recomptez les espèces."
+        message=tr("La caisse a changé. Recomptez les espèces.")
       }
       revision=result.revision
       state(result.state==="closed")
       get("drawerForms").hidden=result.state!=="open"
       get("floatForm").hidden=result.state==="open"
-      status.textContent=message || (result.state==="new"?"Sans ouverture manuelle, le premier encaissement ouvre le service à 0 MAD.":"")
-    } catch {status.textContent="Service indisponible. Actualisez avant de continuer."}
+      status.textContent=message || (result.state==="new"?tr("Sans ouverture manuelle, le premier encaissement ouvre le service à 0 MAD."):"")
+    } catch {status.textContent=tr("Service indisponible. Actualisez avant de continuer.")}
   }
   async function post(kind,field) {
     if (busy) return
     if (!pending) {
       const value=tender(get(field).value),reason=get("expenseReason").value.trim()
       if (value<0 || kind==="expense" && (!value || !reason)) {
-        status.textContent="Vérifiez le montant et le motif."
+        status.textContent=tr("Vérifiez le montant et le motif.")
         return
       }
       if (kind==="close" && (!get("confirmClose").checked || storage?.getItem(saleKey) ||
-          storage?.getItem(eventKey) || !get("jumpTicket").hidden)) {
-        status.textContent="Terminez le ticket et les opérations en attente avant la clôture."
+          storage?.getItem(eventKey) || get("held").childElementCount || !get("jumpTicket").hidden)) {
+        status.textContent=tr("Terminez le ticket et les opérations en attente avant la clôture.")
         return
       }
       pending={kind,value,revision,id:crypto.randomUUID(),...(kind==="expense"?{reason}:{})}
@@ -66,14 +67,14 @@ export function shiftControls(document,request,storage,eventKey) {
       const other=storage?.getItem(storageKey)
       if (other && other!==JSON.stringify(pending)) {
         pending=JSON.parse(other)
-        status.textContent="Une opération est déjà en attente."
+        status.textContent=tr("Une opération est déjà en attente.")
         return
       }
       storage?.setItem(storageKey,JSON.stringify(pending))
       await request("shift",pending)
       if (pending.kind!=="expense") state(pending.kind==="close")
       storage?.removeItem(storageKey)
-      message={open:"Service ouvert.",expense:"Dépense enregistrée.",close:"Comptage enregistré. Caisse fermée."}[pending.kind]
+      message={open:tr("Service ouvert."),expense:tr("Dépense enregistrée."),close:tr("Comptage enregistré. Caisse fermée.")}[pending.kind]
       pending=null
       for (const id of fields) get(id).value=""
       get("confirmClose").checked=false
@@ -81,8 +82,8 @@ export function shiftControls(document,request,storage,eventKey) {
       if ([400,409].includes(error.status)) {
         storage?.removeItem(storageKey)
         pending=null
-        message=error.status===409?"Service modifié ou clôture à faire valider. Vérifiez avec l’administrateur.":"Vérifiez la saisie."
-      } else status.textContent="Résultat incertain. Réessayez la même opération."
+        message=error.status===409?tr("Service modifié ou clôture à faire valider. Vérifiez avec l’administrateur."):tr("Vérifiez la saisie.")
+      } else status.textContent=tr("Résultat incertain. Réessayez la même opération.")
     } finally {busy=false;lock()}
     await refresh(message)
   }
@@ -92,7 +93,7 @@ export function shiftControls(document,request,storage,eventKey) {
   panel.ontoggle=()=>refresh()
   get("drawerReload").onclick=()=>refresh()
   get("drawerRetry").onclick=()=>post()
-  if (pending) status.textContent="Opération de caisse en attente. Réessayez avant de continuer."
+  if (pending) status.textContent=tr("Opération de caisse en attente. Réessayez avant de continuer.")
   lock()
   return {state,refresh}
 }
@@ -100,7 +101,7 @@ export function shiftControls(document,request,storage,eventKey) {
 export function managerReview(document,request,{el,row,date}) {
   const root=document.getElementById("serviceReview")
   const get=id=>root.querySelector("#"+id),status=get("reviewStatus"),reason=get("reviewReason")
-  const kinds={expense:"Dépense",open:"Ouverture",close:"Clôture",review:"Écart examiné"}
+  const kinds={expense:tr("Dépense"),open:tr("Ouverture"),close:tr("Clôture"),review:tr("Écart examiné")}
   let revision,pending,busy=false,sequence=0
   async function load() {
     if (busy || pending) return
@@ -111,23 +112,23 @@ export function managerReview(document,request,{el,row,date}) {
       if (revision!==result.revision) reason.value=""
       revision=result.revision
       const review=result.state==="review"
-      get("serviceState").textContent={open:"En cours",new:"À ouvrir",review:"Écart à examiner",closed:"Fermé"}[result.state]
+      get("serviceState").textContent={open:tr("En cours"),new:tr("À ouvrir"),review:tr("Écart à examiner"),closed:tr("Fermé")}[result.state]
       get("serviceState").classList.toggle("danger",review)
       get("varianceForm").hidden=!review
       if (review) get("serviceLog").open=true
       const history=result.history.map(entry=>{
         const info=el("div","")
-        info.append(el("b",kinds[entry.kind]+" · "+entry.operator),el("small",date(entry.at)))
+        info.append(el("b",kinds[entry.kind]+" · "+entry.operator),el("small",date(entry.at,entry.local)))
         if (entry.reason) info.append(el("small",entry.reason))
         if (entry.kind==="close") {
-          info.append(el("small","Fond "+mad(entry.opening)+" · Dépenses "+mad(entry.expenses)),
-            el("small","Attendu "+mad(entry.expected)+" · Compté "+mad(entry.value)))
-          return row(info,el("b","Écart "+mad(entry.difference),entry.difference?"danger":""))
+          info.append(el("small",tr("Fond ")+mad(entry.opening)+tr(" · Dépenses ")+mad(entry.expenses)),
+            el("small",tr("Attendu ")+mad(entry.expected)+tr(" · Compté ")+mad(entry.value)))
+          return row(info,el("b",tr("Écart ")+mad(entry.difference),entry.difference?"danger":""))
         }
-        return row(info,el("b",entry.kind==="review"?"Validé":mad(entry.value)))
+        return row(info,el("b",entry.kind==="review"?tr("Validé"):mad(entry.value)))
       })
-      get("serviceHistory").replaceChildren(...(history.length?history:[el("p","Aucun service enregistré.")]))
-    } catch {status.textContent="Historique indisponible. Actualisez pour réessayer."}
+      get("serviceHistory").replaceChildren(...(history.length?history:[el("p",tr("Aucun service enregistré."))]))
+    } catch {status.textContent=tr("Historique indisponible. Actualisez pour réessayer.")}
   }
   get("varianceForm").onsubmit=async event=>{
     event.preventDefault()
@@ -140,12 +141,12 @@ export function managerReview(document,request,{el,row,date}) {
     try {
       await request("shift",pending)
       pending=null
-      status.textContent="Clôture validée. Vous pouvez ouvrir le prochain service."
+      status.textContent=tr("Clôture validée. Vous pouvez ouvrir le prochain service.")
     } catch(error) {
       if ([400,409].includes(error.status)) {
         pending=null
-        status.textContent="Vérifiez le service et le motif."
-      } else status.textContent="Résultat incertain. Réessayez la validation."
+        status.textContent=tr("Vérifiez le service et le motif.")
+      } else status.textContent=tr("Résultat incertain. Réessayez la validation.")
     } finally {
       busy=false
       button.disabled=false

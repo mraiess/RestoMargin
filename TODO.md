@@ -10,6 +10,32 @@ Use one of DONE, ACTIVE, READY, WAIT. The last field holds proof for completed w
 
 | ID | State | Deliverable and acceptance check | Evidence or dependency |
 |---|---|---|---|
+| RM-100 | ACTIVE | Publish the restaurant workflows, updated guides and interface screenshots to GitHub | Validate the committed links and images and confirm the published main branch |
+| RM-92 | DONE | Explain changes in margin, brief managers and classify dishes with ticket evidence | web/insight.mjs and web/site.mjs add margin explanations, actionable daily signals and menu classification. test/insight.test.mjs and test/site.test.mjs passed |
+| RM-93 | DONE | Model promotions using real menu, historical baskets and current stock | web/promotion.mjs models main and side offers with actual baskets and editable demand. test/insight.test.mjs verifies 45 and 46 MAD scenarios, caps and break-even cases |
+| RM-94 | DONE | Replay service events in time order for managers | src/report.ts and web/replay.mjs reconstruct events by date and shift. Replay, site and workspace tests passed including next-day refunds and owner access |
+| RM-95 | DONE | Track shared ingredients and recipes through meals and sales | Migration 018, src/ingredients.ts and web/inventory.mjs track shared stock, versioned counts, refills and fixed dish costs. test/inventory.test.ts, service and site tests passed |
+| RM-96 | DONE | Configure restaurant branding, receipt text and relevant till suggestions | src/preferences.ts, web/customize.mjs and web/app.mjs add branded receipts and customer views plus stock-aware, manager-chosen pairings. Inventory, service, HTTP and site suites passed |
+| RM-97 | DONE | Mirror customer checkout and estimate preparation time using history and load | src/counter.ts, src/kitchen.ts, web/app.mjs and web/board.mjs add a cashier-scoped counter display and load-based ranges. Eight service tests and the Chromium sale, hold, confirmation and replay scenario passed |
+| RM-98 | DONE | Show operational health, build, sync and backup evidence for super admins | src/monitor.ts and scripts/snapshot.ts show build, activity and backup or sync evidence. test/platform.test.ts, test/backup.test.ts, the narrow Chromium view and npm run staging passed, including fresh restore status |
+| RM-99 | DONE | Verify and illustrate all new restaurant workflows | docs/restaurant-tools.md adds ten screenshots. npm run check passed 84 tests, npm run browser passed 14 scenarios and npm run staging verified HTTPS restart and restore. Schema 17 to 18 preserved all 22 table counts |
+| RM-91 | DONE | Illustrate a proposed promotion decision with sample sales and limited sides, separate from the live app | node docs/offer/check.mjs verifies 9,610 cases, keyboard controls, both languages, axe samples and five viewport widths |
+| RM-83 | DONE | Post paid orders once, audit kitchen progress, restrict screens and customer tracking | test/service.test.ts verifies stale transitions, checkout replay, refunds, cancellation and tracking expiry |
+| RM-84 | DONE | Connect responsive kitchen and pickup displays and individual customer QR | test/browser.mjs confirmed two scoped windows, a separate QR browser, reload, handoff and logout |
+| RM-85 | DONE | Build combos with component availability, stock, cost and prep details | test/service.test.ts and test/site.test.mjs verify combo composition, combined demand, prep and stored margins |
+| RM-86 | DONE | Record waste by item and separate it from cash and recorded expenses | test/service.test.ts verifies role checks, cost snapshots, retry safety and no cash posting |
+| RM-87 | DONE | Provide period rush analysis, daily briefing and price simulation | test/analytics.test.mjs checks three waits, missing data, calendar boundaries, price scenarios and break-even volume |
+| RM-88 | DONE | Super admin grants and revokes a primary owner's read-only restaurant comparisons | test/platform.test.ts checks explicit grants, administrator separation, suspended targets, aggregate results and revocation |
+| RM-90 | DONE | Pair a kitchen tablet or a pickup display with a single-use QR without handing over staff credentials | test/service.test.ts and test/browser.mjs verify QR pairing, reuse denial, expiry and logout |
+| RM-89 | DONE | Verify integrated French and English workflows and update illustrated guidance | npm run browser passed 13 scenarios. npm run staging recovered prep and tracking. docs/live-service.md and docs/diagnostics.md record the walkthrough and upgrade proof |
+| RM-82 | DONE | Explore paid-ticket kitchen prep and a number-only pickup screen in an isolated demo | node docs/kitchen/check.mjs exercised a simulated rush in Chromium, two tabs and five viewport widths |
+| RM-81 | DONE | Number open orders, retain through edits, clear only on confirmed payment and filter by time | test/api.test.ts checks retries and test/browser.mjs covers hourly filtering |
+| RM-76 | DONE | Manager menu availability and repeated billing without dish counts | test/workspace.test.ts checks refills, access and costs |
+| RM-77 | DONE | Cashier menu refresh, hold, favorites and payment UX | test/site.test.mjs and test/web.test.mjs |
+| RM-78 | DONE | Manager period reporting, item ranking, alerts and platform setup | test/analytics.test.mjs and test/site.test.mjs |
+| RM-79 | DONE | QR receipts and safe ticket corrections | test/browser.mjs and test/workspace.test.ts |
+| RM-80 | DONE | French and English UI, dark theme and illustrated guides | test/browser.mjs covers English dark mode and French checkout. docs/interfaces.md links 23 screenshots |
+| RM-75 | DONE | Review checkout, owner and platform usability and rank suggestions | docs/ux-review.md records synthetic Chromium measurements and four proposals |
 | RM-74 | DONE | Restyle GitHub README and preserve detailed guides | Rendered docs/banner.svg with rsvg-convert and checked README paths and anchors with Python |
 | RM-73 | DONE | Document the interfaces with screenshots and workflow steps | Reviewed 17 Chromium images in docs/interfaces.md and verified relative links with Python |
 | RM-72 | DONE | Prepare source and documentation for GitHub without runtime data | git diff --cached --check and local README link validation |

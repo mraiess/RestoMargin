@@ -7,13 +7,22 @@ import {workspace} from "./workspace.ts"
 import {api} from "./api.ts"
 
 const vendor=new Map([
+  ["/qr.js",["qrcode-generator/dist/qrcode.js","text/javascript"]],
+  ["/scan.js",["jsqr/dist/jsQR.js","text/javascript"]],
   ["/chart.js",["chart.js/dist/chart.umd.min.js","text/javascript"]],
   ["/manrope.woff2",["@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2","font/woff2"]]
 ])
 const assets = new Map([
+  ["/customize.mjs","text/javascript"],
+  ["/inventory.mjs","text/javascript"],
+  ["/replay.mjs","text/javascript"],
+  ["/promotion.mjs","text/javascript"],
+  ["/insight.mjs","text/javascript"],
   ["/icon.svg","image/svg+xml"],["/manifest.webmanifest","application/manifest+json"],["/sw.js","text/javascript"],
   ["/cash.mjs","text/javascript"],["/shift.mjs","text/javascript"],
-  ["/analytics.mjs","text/javascript"],
+  ["/language.mjs","text/javascript"],["/screens.mjs","text/javascript"],["/board.mjs","text/javascript"],["/board.css","text/css"],
+  ["/counter","text/html"],["/kitchen","text/html"],["/pickup","text/html"],["/track","text/html"],
+  ["/analytics.mjs","text/javascript"],["/performance.mjs","text/javascript"],
   ["/recovery.mjs","text/javascript"],
   ["/operations.mjs","text/javascript"],
   ["/export.mjs","text/javascript"],
@@ -41,8 +50,20 @@ export function application(db:DatabaseSync,sessions?:ReadonlyMap<string,Session
     }
     const type = assets.get(path)
     if (!type || request.method!=="GET") return new Response(null,{status:404})
-    const file = path==="/" ? (sessions ? "/index.html" : "/site.html") : path
+    const screen=["/kitchen","/pickup","/track","/counter"].includes(path)
+    const file = screen?"/board.html":path==="/" ? (sessions ? "/index.html" : "/site.html") : path
     let content = readFileSync(new URL("../web"+file,import.meta.url),"utf8")
+    if (path==="/board.css") {
+      const palette=readFileSync(new URL("../web/style.css",import.meta.url),"utf8").split("font:")[0]
+      content=palette+"}"+content
+    }
+    if(screen) {
+      const icons="chef-hat monitor shopping-bag utensils timer check-check clock-3 flame moon sun external-link check plus rotate-ccw arrow-right undo-2 hand-platter list-checks maximize minimize bell-ring clipboard-list cooking-pot"
+      const symbols=icons.split(" ").map(name=>readFileSync(new URL("../node_modules/lucide-static/icons/"+name+".svg",import.meta.url),"utf8")
+        .replace("<svg",'<svg id="icon-'+name+'" aria-hidden="true"')).join("")
+      const art=readFileSync(new URL("../web/till.html",import.meta.url),"utf8").split('<template id="dishArt">')[1].split("</template>")[0]
+      content=content.replace("<!--assets-->",symbols+art)
+    }
     if (path==="/") {
       if (delivery) content=content.replace('id="recovery" hidden','id="recovery"')
       const till = readFileSync(new URL("../web/till.html",import.meta.url),"utf8")
@@ -52,7 +73,7 @@ export function application(db:DatabaseSync,sessions?:ReadonlyMap<string,Session
     }
     return new Response(content,{headers:{
       "Content-Type":type+"; charset=utf-8","Cache-Control":"no-store",
-      "Content-Security-Policy":"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      "Content-Security-Policy":"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
       "Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"
     }})
   }

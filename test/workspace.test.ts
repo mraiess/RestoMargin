@@ -364,3 +364,57 @@ test("blind shifts isolate counts, deduct expenses once, reject stale counts and
   assert.equal((await send(expense)).status,200)
   assert.equal((await state(owner)).history.length,6)
 })
+
+test("menu dishes can be repeated without stock, disabled by manager only, and reviewed by exact reference",async t=>{
+  const db=openStore(":memory:")
+  t.after(()=>db.close())
+  const call=client(workspace(db))
+  const owner=(await call("fixture",signup)).data.token
+  const other=(await call("fixture",{...signup,email:"other@example.test"})).data.token
+  await call("staff",staff,owner)
+  const till=(await call("login",{email:staff.email,password:staff.password})).data.token
+  const dish={sku:"P",name:"Poulet",category:"Plats",price:3500,cost:1450,version:0,reason:"Carte"}
+  assert.equal((await call("catalog",dish,till)).status,403)
+  assert.equal((await call("catalog",dish,owner)).status,200)
+  const [item]=(await call("menu",undefined,till)).data
+  assert.equal(item.stock,null)
+  assert.equal(item.available,true)
+  assert.equal(item.cost,undefined)
+  const order={ticketId:"test-order",lines:[{sku:"P",quantity:3,version:item.version}],tender:12000}
+  const sale=await call("checkout",order,till)
+  assert.equal(sale.data.total,10500)
+  assert.equal(sale.data.items[0].quantity,3)
+  assert.equal(sale.data.costs,undefined)
+  assert.equal((await call("checkout",{...order,ticketId:"another"},till)).status,200)
+  assert.deepEqual((await call("stock",undefined,owner)).data,[])
+  assert.equal((await call("catalog",{...dish,available:false,cost:2000,version:item.version},owner)).status,200)
+  assert.equal((await call("menu",undefined,till)).data[0].available,false)
+  assert.equal((await call("checkout",{...order,ticketId:"new"},till)).status,409)
+  assert.equal((await call("checkout",{...order,ticketId:"bad",lines:[{sku:"P",quantity:1}]},till)).status,409)
+  assert.deepEqual((await call("checkout",order,till)).data,sale.data)
+  assert.deepEqual((await call("tickets",undefined,owner)).data[0].costs,[4350])
+  const ref={ticketId:order.ticketId}
+  await call("actions",{...ref,eventId:"part",action:{kind:"refund",value:2500,reason:"Retour"}},till)
+  assert.equal((await call("receipt",ref,other)).status,404)
+  const receipt=(await call("receipt",ref,till)).data
+  assert.equal(receipt.remaining,8000)
+  assert.equal(receipt.refunded,2500)
+  assert.doesNotMatch(JSON.stringify(receipt),/cost|margin|Retour|operator/i)
+})
+
+test("refills are additive, manager only, versioned and cannot change unlimited items",async t=>{
+  const db=openStore(":memory:")
+  t.after(()=>db.close())
+  const call=client(workspace(db))
+  const owner=(await call("fixture",signup)).data.token
+  await call("staff",staff,owner)
+  const till=(await call("login",{email:staff.email,password:staff.password})).data.token
+  await call("catalog",product,owner)
+  const refill={sku:"T",quantity:4,version:1,reason:"Delivery"}
+  assert.equal((await call("refill",refill,till)).status,403)
+  assert.equal((await call("insights",undefined,till)).status,403)
+  assert.equal((await call("refill",refill,owner)).data.stock,9)
+  assert.equal((await call("refill",refill,owner)).status,409)
+  assert.equal((await call("catalog",{...product,stock:null,version:2},owner)).status,200)
+  assert.equal((await call("refill",{...refill,version:3},owner)).status,409)
+})

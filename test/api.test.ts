@@ -69,3 +69,44 @@ test("owner totals reconcile discounted sales and refunds without mixing tenants
   assert.equal(data.lastSync,null)
   assert.ok(Date.parse(data.asOf))
 })
+
+test("numbered orders survive edits and failed payment and close once on confirmed sale",async t=>{
+  const {db,call}=setup()
+  t.after(()=>db.close())
+  const draft={ticketId:"ongoing",lines:[["T",1]],discount:"",reason:"",version:0,
+    preparation:{channel:"takeaway",extras:[],without:"",note:"Sauce"}}
+  const first=await (await call("orders",draft)).json()
+  assert.equal(first.number,1)
+  assert.deepEqual(await (await call("orders",draft)).json(),first)
+  assert.deepEqual(await (await call("orders",undefined,"other")).json(),[])
+  assert.equal((await (await call("orders",undefined,"boss")).json())[0].at,first.at)
+  assert.equal((await call("orders",draft,"boss")).status,403)
+  const updated=await (await call("orders",{...draft,version:1,preparation:{...draft.preparation,note:"Sans sauce"}})).json()
+  assert.equal(updated.number,1)
+  const sale={...order,ticketId:"ongoing",orderVersion:2}
+  assert.equal((await call("checkout",{...sale,orderVersion:1})).status,409)
+  assert.equal((await call("checkout",{...sale,tender:1})).status,400)
+  assert.equal((await (await call("orders")).json()).length,1)
+  assert.equal(db.prepare("SELECT count(*) n FROM cash").get()!.n,0)
+  const result=await (await call("checkout",sale)).json()
+  assert.equal(result.number,1)
+  assert.equal(result.startedAt,first.at)
+  assert.deepEqual(await (await call("orders")).json(),[])
+  assert.deepEqual(await (await call("checkout",sale)).json(),result)
+  assert.equal((await call("orders",draft)).status,409)
+  assert.equal(db.prepare("SELECT count(*) n FROM cash").get()!.n,1)
+})
+
+test("a confirmed discard can be retried once the response is lost and cannot create a sale",async t=>{
+  const {db,call}=setup()
+  t.after(()=>db.close())
+  const draft={ticketId:"abandoned",lines:[["T",1]],discount:"",reason:"",version:0,
+    preparation:{channel:"takeaway",extras:[],without:"",note:""}}
+  const saved=await (await call("orders",draft)).json()
+  const discard={ticketId:draft.ticketId,version:saved.version,discard:true}
+  assert.equal((await call("orders",discard)).status,200)
+  assert.equal((await call("orders",discard)).status,200)
+  assert.equal(db.prepare("SELECT count(*) n FROM changes WHERE kind='discard'").get()!.n,1)
+  assert.equal((await call("checkout",{...order,ticketId:draft.ticketId})).status,409)
+  assert.equal((await call("orders",draft)).status,409)
+})

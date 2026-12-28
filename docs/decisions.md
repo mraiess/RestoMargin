@@ -2,6 +2,31 @@
 
 [Back to RestoMargin](../README.md) · [Task board](../TODO.md)
 
+## Live service · 28 December 2026
+
+- Ingredients affect stock only. Recipe editing, stock counts and refills cannot recalculate the manager’s dish cost. Meal costs continue to use the costs of their component dishes.
+
+- Existing managers and cashiers open a restricted kitchen display. Its separate pickup view receives the public branding, restaurant name, order numbers and progress. The primary session controls their lifetime.
+- Only a confirmed sale starts preparation. The number stays with the order through collection. Full and partial refunds leave preparation alone. Explicit cancellation removes an outstanding kitchen order. Neither returns units to stock.
+- Only the super admin can grant a primary owner access to comparison totals from another restaurant. Access is read-only and off by default.
+
+### Implementation defaults for review
+
+The restaurant tools added on 28 December use the following pilot defaults. The customer may check a draft without being able to collect payment. The cashier may proceed without customer confirmation. Wait estimates need at least five comparable preparations. A kitchen rush flag expires after 15 minutes. The planner allows staff with menu access to explore demand while keeping live prices unchanged. A manager selects suggested extras, branding and receipt text. The platform alerts on sync after one minute and on backup evidence after one day. See the [illustrated workflows](restaurant-tools.md).
+
+The [live service guide](live-service.md) covers single-use 90-second display pairing, a 24-hour individual tracking link, and a ten-minute preparation warning. These are pilot defaults. The payment rule, refund behavior, existing roles and super-admin grants above follow the founder’s decisions.
+
+The manager can use individual menu products as meal components and log waste at the current unit cost. Recorded waste stays separate from drawer expenses and the margin-after-expenses calculation. Hourly reporting uses the time of payment in Casablanca and excludes unknown intervals from mean times.
+
+## Current pilot changes · 28 December 2026
+
+These choices supersede the older stock, language and reporting assumptions below.
+
+- New dishes are unlimited unless a manager opts into counted stock. Managers may pause items and refill counted stock. Cashiers build bills by tapping items repeatedly without permission to edit the menu.
+- Open orders have restaurant-specific numbers. Confirmation of payment removes an order from the active list and preserves the receipt. A separate confirmed discard handles abandoned unpaid drafts.
+- Managers see opening and payment times in Casablanca, filter payments by hour and compare gross margin with the amount remaining after recorded expenses for the selected period. Item rankings use costs captured at checkout.
+- French and English are the current interface languages. Both have light and dark themes. Arabic is deferred.
+
 ## Confirmed decisions from Mohamed
 
 | ID | Choice | Product requirement |
@@ -50,7 +75,7 @@ Mohamed approved the following scope for the first pilot. This supersedes earlie
 
 ## Working assumptions and boundaries
 
-- Use MAD integer centimes in the demo and count sellable product units. This implements Q7 and Q8 together. Tracking shared chicken across several dishes would require ingredient quantities. No recipe mode has been approved.
+- Use MAD integer centimes in the demo and count sellable product units. This implements Q7 and Q8 together. Optional ingredient quantities can limit several dishes that share a supply. Q7 still determines cost.
 - Prototype one till first. Two disconnected tills cannot both guarantee exclusive use of the last unit without coordination or separate stock allocations. Resolve Q25 before committing to offline multi-till architecture.
 - Use French, Africa/Casablanca and a single site for this pilot. The installable browser clients share the Node and SQLite service. Hardware and production hosting remain separate decisions.
 - The original brief is a historical idea list. The confirmed decisions here govern pilot scope. In particular, ignore the older negative-stock override, mandatory advanced recipe work and upfront interview. Keep unapproved modules out of the active build.
@@ -62,7 +87,7 @@ See the approved pilot above for current answers. Q25 and expansion beyond that 
 
 | ID | Decision area | Options |
 |---|---|---|
-| Q11 | Expand beyond basic costs? | A simple only, B ingredient recipes, C both modes. Keep Q7 for now. |
+| Q11 | Expand beyond basic costs? | Resolved on 28 December. Keep Q7 and use recipes for stock only. |
 | Q12 | Who enters orders? | A cashier, B add mobile waiters, C add table QR, D add online store, E by plan |
 | Q13 | Payment time | A before prep, B after, C by order type, D owner setting |
 | Q14 | Channels, select several | A dine-in, B takeaway, C internal delivery, D external delivery, E scheduled, F telephone, G pickup |

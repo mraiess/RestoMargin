@@ -10,7 +10,35 @@ Use a restaurant created by the super admin for persistent data. The operator we
 
 The overview uses dates in Africa/Casablanca, starting with the last seven calendar days including today. Net sales are sales after discounts less refunds. Margin is net sales less original purchase costs. Operating expenses are separate. The doughnut counts units on the original sale. Later refunds and cancellations do not imply physical returns. Search **Tickets** to inspect historical lines and export whole matching tickets in MAD. **Stock** records sale deductions and owner corrections. The drawer button logs an event without operating a physical drawer.
 
+## Paid orders and meal combos
+
+Select **Cuisine** from an active till or manager account. Open **Écran de retrait** from the kitchen tab. Both screens have limited access tied to the originating session. Sign out on the original terminal to close access. The order remains in the database after a restart. Reopen the screens from a new session.
+
+To pair a second device, choose **Associer un écran** in **Service de caisse** or **Paramètres**. Choose **Cuisine** for cooks or **Retrait** for a customer-facing display. For a live draft bill, pair **Écran client** from the cashier session. This display can acknowledge items. It cannot confirm payment. Scan on the intended device within 90 seconds. A new code replaces the previous unused code. Each sign-in can keep eight active screens of each type. The ninth replaces the oldest of that type. The QR never grants access to the cash drawer or owner reports.
+
+The browser on the second device must reach the same trusted HTTPS origin. The default 127.0.0.1 service only works on this computer. Test locally with separate tabs. Use **Ticket client** and click the lower QR to try individual tracking. Treat this link as private. It shows the restaurant identity, number, status and any available wait estimate for 24 hours after payment. A persistent sale survives staff logout. A temporary restaurant disappears on logout.
+
+Tapping an item marks its entire line prepared. The quantity strip shows what remains across tickets. Select a dish to filter. The red timer starts at ten minutes since payment. Ready tickets show time since readiness. The arrow reverses the last stage change from this tab if nobody else has changed it. Refunds alone leave the order active. Choose cancellation explicitly to stop preparation.
+
+In **Menu**, use **+ Formule repas**. Combine at least two units from individual menu items. The meal uses one product slot. Set a selling price and check the savings and gross margin. Component costs, availability and stock determine what can be sold. Change counts or refill the individual items. The kitchen gets the component list and the customer pays for one meal.
+
+## Food waste
+
+Under **Stock → Pertes alimentaires**, select an individual product, enter a positive quantity and a reason, and verify the loss in MAD. Managers record the current unit cost. Counted stock decreases. Unlimited dishes keep their availability. Record the individual components of a wasted combo. The waste log is separate from expenses and sales so it can be reviewed without duplicating a cash payment.
+
+## Restaurant orders and reporting
+
+Back up before upgrading. Migration 013 preserves existing counts and makes new menu items unlimited by default. Migration 014 adds a per-restaurant number sequence and a durable queue for unpaid orders. Migration 015 starts a kitchen record for new sales only. Migration 016 stores meal components. Migration 017 starts with no comparison grants. Migration 018 adds empty ingredient and recipe tables without changing existing product costs, quantities or receipts. The main website uses the restaurant database. Temporary demos discard everything at logout. Use the [illustrated steps](interfaces.md#numbered-orders) for holding, updating and paying orders.
+
+An open order is saved when a cashier selects **Mettre en attente** or **Enregistrer la commande**. Resume with the same account. Edits since the last save stay in the tab. Open orders do not reserve counted units. Payment checks the latest availability and records the sale, stock and order removal in one transaction. Unresolved orders prevent closing. A manual discard requires confirmation. Resolve open orders before suspending the cashier account.
+
+Managers can select **Aujourd’hui**, calendar weeks starting Monday, months, years and custom dates. The single-day view groups payments by Casablanca hour. The stock attention link highlights tracked items at five units or fewer. Margin after expenses subtracts the expenses actually entered in the till, excluding unrecorded costs. The order queue and these management reports are local to the restaurant website.
+
+**Bilan du jour** follows today even when a different report period is selected. **Heures de pointe** uses the selected period and groups receipts by payment hour. Waiting, cooking and pickup means exclude cancellations and incomplete intervals. Choose an hour to open those tickets. **Menu → Simulateur de marge** compares prices using current cost without writing to the menu.
+
 ## Platform administration
+
+Use **Comparaisons** on the row of the owner who should see other sites. Select **Accorder l’accès** for a target restaurant and confirm. The primary owner can then open **Mes restaurants**. **Retirer l’accès** revokes it. Each direction requires its own grant. Suspension hides the suspended restaurant from comparisons. Revoke the grant to keep it hidden after reactivation.
 
 On a **fresh installation only**, run the following commands in Bash in the same private working directory as the server. Use a unique email and a password of at least 12 characters. One platform account is allowed per database. The command refuses replacement. Keep the credential in a password manager. Restaurant password reset links exclude the platform identity.
 
@@ -32,7 +60,7 @@ Sign in through the main login. Use **Nouveau restaurant** to create a separate 
 
 1. Confirm a sale in **Démo caisse**. Select **Copier la référence** to copy only the full identifier. If the browser denies access, use the selection to copy it manually.
 2. Select **Annulation ou remboursement…** to prepare the form with the last confirmed ticket. This shortcut does not submit an action. The recent ticket list covers up to five sales from this tab and clears on logout or reload. For older transactions ask an administrator to open **Tickets**, locate the sale, choose **Voir le ticket** and copy the reference. Paste it in **Référence du ticket**.
-3. Verify the identifier. A refund needs an amount and reason. A cancellation needs a reason and leaves cash unchanged. Neither puts units back into stock. Use the appropriate button once. For an uncertain result, retry the same action without clearing storage. A new payment does not replace the target of a draft. Choosing a different recent ticket clears the previous amount and reason.
+3. Verify the identifier. A refund needs an amount and reason. Review the reference and remaining refundable amount, then confirm the displayed action. A QR photo is decoded locally. A cancellation needs a reason and leaves cash unchanged. Neither puts units back into stock. Use the appropriate button once. For an uncertain result, retry the same action without clearing storage. A new payment does not replace the target of a draft. Choosing a different recent ticket clears the previous amount and reason.
 
 ## Shift closure
 
@@ -115,6 +143,10 @@ Migration 011 adds subscription events and shift indexes. Back up before upgradi
 ## Backup and restore drill
 
 Use `npm run snapshot -- restaurants.sqlite /private/path/backup.sqlite` to copy a live local store. Create the destination directory first. The command checks SQLite integrity, foreign keys and expected tables, then publishes a private file without overwriting an existing path. Backups include account and restaurant data. Protect storage and access separately.
+
+Open **État de la plateforme** as super admin to inspect the server build, Node version, schema, uptime, staff sessions, last sale and reporting status. Active sessions may be idle. The build ID covers the application source, web assets and dependency lock at startup. The local indicators flag a missing or failed copy, a copy at least 24 hours old or a reporting acknowledgement at least 60 seconds old. An unconfigured replica is shown separately. Refresh manually or wait for the 30-second update.
+
+The snapshot command records timestamps and the last attempt in a private `restaurants.sqlite.health.json` file beside the source. It needs write access there to update the indicator. Watch the command output in case status recording fails. Keep this metadata out of the restore directory. A restored file starts without evidence. The indicator confirms a copy passed checks at creation time. It cannot verify continued availability, retention or a later restore. Schedule and test independent protected copies separately.
 
 For a drill run `npm run snapshot -- /private/path/backup.sqlite /private/empty/restaurant-test.sqlite`. Keep the original safe. Run an isolated instance in a separate directory with the recovered file named `restaurants.sqlite`, no mail or sync configuration and a different port. Check login, latest tickets, stock, refunds and balances against the source. Do not run two active tills against copies of the same stock. Before any real recovery, stop writes, preserve the current file and reconcile intervening transactions.
 

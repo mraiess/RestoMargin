@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RestoMargin · Test de formule</title>
+<link rel="icon" href="data:,">
+<!--css-->
+</head>
+<body>
+<header><div class="wrap bar">
+  <span class="brand"><i><!--icon:chef-hat--></i><span>RestoMargin</span></span>
+  <span class="pinned" aria-hidden="true"><span data-en="Margin change">Écart de marge</span><b id="mobileDelta"></b></span>
+  <span class="tag" data-en="Manager preview">Aperçu gérant</span>
+  <button id="language"><!--icon:languages--> <span data-en="FR">EN</span></button>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1 data-en="Is this meal deal worth it?">La formule est-elle rentable ?</h1>
+    <p data-en="Lunch simulation · 40 taco orders, including 10 that already come with fries.">Simulation du midi · 40 commandes de tacos, dont 10 avec frites au prix habituel.</p></div>
+    <button id="reset"><!--icon:rotate-ccw--><span data-en="Reset">Réinitialiser</span></button>
+  </div>
+  <div class="columns">
+    <section class="controls">
+      <div class="meal">
+        <div class="art"><!--dish:tacos--><!--dish:fries--></div>
+        <div><h2 data-en="Taco + fries">Tacos + frites</h2><p data-en="Separately · 49 MAD">À la carte · 49 MAD</p></div>
+      </div>
+      <div class="sliders">
+        <div class="control">
+          <div><label for="price" data-en="Meal price">Prix de la formule</label><b id="quote"></b></div>
+          <input type="range" id="price" min="40" max="49" value="45">
+          <small id="saving"></small>
+        </div>
+        <div class="control">
+          <div><label for="interest" data-en="New requests for fries">Demandes supplémentaires</label><b id="wanted"></b></div>
+          <input type="range" id="interest" min="0" max="30" value="12">
+          <small data-en="Out of 30 customers who usually order just a taco.">Parmi les 30 clients qui prennent un tacos seul.</small>
+        </div>
+        <div class="control">
+          <div><label for="stock" data-en="Fries available">Portions de frites</label><b id="portions"></b></div>
+          <input type="range" id="stock" min="10" max="40" value="16">
+          <small id="cap"></small>
+        </div>
+      </div>
+    </section>
+    <section class="result" aria-live="polite" aria-atomic="true">
+      <div class="impact">
+        <h2 id="verdict"></h2>
+        <div class="figures">
+          <div><span data-en="Sales change">Écart de ventes</span><strong id="sales"></strong></div>
+          <div><span data-en="Gross margin change">Écart de marge brute</span><strong id="margin"></strong></div>
+        </div>
+      </div>
+      <div class="analysis">
+        <div class="title"><h3 data-en="Your 40 orders">Vos 40 commandes</h3><span id="mix"></span></div>
+        <div id="grid" aria-hidden="true"></div>
+        <div class="legend"><span class="usual" id="usual"></span><span class="new" id="added"></span><span id="solo"></span></div>
+        <div class="line"><span id="loss"></span><b id="discount"></b></div>
+        <div class="line"><span id="gain"></span><b id="more"></b></div>
+        <div class="floor"><!--icon:scale--><div><b id="threshold"></b><p id="need"></p></div></div>
+      </div>
+    </section>
+  </div>
+  <section class="actions">
+    <div><h2 data-en="Try another scenario">Tester une alternative</h2>
+      <p data-en="Demand stays fixed until you change it.">La demande reste fixe tant que vous ne la changez pas.</p></div>
+    <button id="tryPrice"><!--icon:tag--><span></span></button>
+    <button id="tryStock"><!--icon:utensils--><span></span></button>
+  </section>
+  <details>
+    <summary data-en="Assumptions and calculations">Hypothèses et calculs</summary>
+    <p data-en="Sample figures only. A taco sells for 35 MAD and costs 14.50 MAD. Fries sell for 14 MAD and cost 4.50 MAD. All 40 customers still buy tacos. The 10 regular fries buyers get the deal first. Extra requests beyond stock stay taco-only.">Chiffres fictifs. Un tacos se vend 35 MAD et coûte 14,50 MAD. Les frites se vendent 14 MAD et coûtent 4,50 MAD. Les 40 clients prennent toujours un tacos. Les 10 acheteurs habituels de frites bénéficient de la formule en priorité. Les demandes au-delà du stock restent des tacos seuls.</p>
+    <p id="totals"></p>
+    <p data-en="Gross margin excludes operating expenses. This simulation does not change any prices or stock.">La marge brute exclut les charges d’exploitation. La simulation ne modifie aucun prix ni stock.</p>
+  </details>
+</main>
+<!--app-->
+</body>
+</html>

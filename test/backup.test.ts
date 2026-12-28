@@ -3,6 +3,7 @@ import {join} from "node:path"
 import {tmpdir} from "node:os"
 import assert from "node:assert/strict"
 import test from "node:test"
+import {checkout} from "../src/checkout.ts"
 import {snapshot} from "../src/backup.ts"
 import {openStore,sell,record} from "../src/store.ts"
 import {seed,session,order} from "./fixtures.ts"
@@ -49,8 +50,10 @@ test("version 8 upgrade and restore retain cash checks and replay only outstandi
       for (let n=1;n<=8;n++) v8.exec(readFileSync(new URL("../src/migrations/00"+n+".sql",import.meta.url),"utf8"))
       v8.exec("PRAGMA user_version=8")
       seed(v8)
-      sell(v8,session,order)
-      v8.exec("UPDATE tickets SET at='2026-12-23T14:30:00.000Z'")
+      // A frozen v8 store has neither availability columns nor numbered orders.
+      const {ticket}=checkout(new Map([["T",{name:"Tacos",price:3500,cost:1450,stock:1}]]),order)
+      v8.prepare("INSERT INTO tickets VALUES ('a','t1','clerk','2026-12-23T14:30:00.000Z',?,1450)").run(JSON.stringify(ticket))
+      v8.exec("UPDATE menu SET stock=0 WHERE tenant='a'; INSERT INTO cash VALUES ('a','t1','sale:t1',3500)")
       if (file===live) origin=String(v8.prepare("SELECT id FROM origin").get()!.id)
       v8.prepare("INSERT INTO sync_state VALUES ('a',?,2,'2026-12-23T14:31:00.000Z')").run(origin)
       if (file===live) {
@@ -64,6 +67,8 @@ test("version 8 upgrade and restore retain cash checks and replay only outstandi
   try {
     assert.deepEqual(checkpoint(till,"a"),{origin,cursor:2,at:"2026-12-23T14:31:00.000Z",partial:false})
     assert.ok(pending(till,"a"))
+    assert.equal(till.prepare("SELECT tracked FROM product_meta WHERE tenant='a'").get()!.tracked,1)
+    assert.equal(sell(till,session,order).total,3500)
     const day=cashDay(till,owner,date)
     assert.equal(day.net,3200)
     saveCheck(till,owner,{date,id:"count",revision:day.revision,opening:500,counted:3650,note:"Écart"})
@@ -81,4 +86,41 @@ test("version 8 upgrade and restore retain cash checks and replay only outstandi
     try {assert.equal(original.prepare("PRAGMA user_version").get()!.user_version,8)}
     finally {original.close()}
   } finally {recovered.close();mirror.close()}
+})
+
+import {snapshotWithStatus,backupStatus} from "../src/backup.ts"
+import {monitor} from "../src/monitor.ts"
+
+test("monitor distinguishes verified copies, failures, missing evidence, stale sync and pending sales",async t=>{
+  const dir=mkdtempSync(join(tmpdir(),"rm-monitor-"))
+  const [live,copy]=["store.sqlite","snapshot.sqlite"].map(f=>join(dir,f))
+  const db=openStore(live)
+  t.after(()=>{db.close();rmSync(dir,{recursive:true})})
+  seed(db)
+  sell(db,session,order)
+  const read=(now=Date.now())=>monitor(db,now,"a",[])
+  assert.equal(read().backup,null)
+  assert.deepEqual(read().sync,{tenant:"a",pending:true,at:null,stale:false})
+  await snapshotWithStatus(live,copy)
+  const verified=backupStatus(db)
+  assert.ok(verified?.verified)
+  assert.equal(verified.failed,false)
+  assert.equal(read().backup?.stale,false)
+  assert.equal(read(Date.now()+86401000).backup?.stale,true)
+  assert.equal(statSync(live+".health.json").mode&0o777,0o600)
+  await assert.rejects(snapshotWithStatus(live,copy))
+  assert.equal(backupStatus(db)?.verified,verified.verified)
+  assert.equal(backupStatus(db)?.failed,true)
+  assert.doesNotMatch(JSON.stringify(read()),/store.sqlite|snapshot.sqlite|tacos|ticketId/i)
+  const receiver=openStore(copy)
+  try {
+    assert.equal(backupStatus(receiver),null)
+    const mirror=openStore(":memory:")
+    try {seed(mirror);replicate(db,mirror,"a")} finally {mirror.close()}
+    assert.equal(read().sync?.pending,false)
+    assert.equal(read().sync?.stale,false)
+    assert.equal(read(Date.now()+60001).sync?.stale,true)
+  }finally{receiver.close()}
+  writeFileSync(live+".health.json","{}")
+  assert.equal(backupStatus(db),null)
 })

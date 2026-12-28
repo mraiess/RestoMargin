@@ -1,3 +1,4 @@
+import {casablanca} from "./calendar.ts"
 import type {DatabaseSync} from "node:sqlite"
 import {fields,cents,text} from "./validation.ts"
 import {auditChange,operator,transaction,type Session} from "./store.ts"
@@ -40,7 +41,7 @@ function journal(db:DatabaseSync,{tenant}:Session,date:string) {
     if (kind==="sale") sales=amount(sales+value)
     if (kind==="refund") refunds=amount(refunds+value)
     revision=Math.max(revision,Number(row.seq))
-    entries.push({at,operator,kind,ticketId,reason,value,delta:delta??0})
+    entries.push({at,local:casablanca(at),operator,kind,ticketId,reason,value,delta:delta??0})
   }
   let expenses=0,expenseRevision=0
   const payouts=db.prepare(`SELECT c.at,c.seq,c.reason,coalesce(a.name,c.operator) operator,json_extract(c.details,'$.value') value
@@ -53,7 +54,7 @@ function journal(db:DatabaseSync,{tenant}:Session,date:string) {
     const value=amount(Number(row.value))
     expenses=amount(expenses+value)
     expenseRevision=Math.max(expenseRevision,Number(row.seq))
-    entries.push({at,operator:row.operator,kind:"expense",ticketId:null,reason:row.reason,value,delta:-value})
+    entries.push({at,local:casablanca(at),operator:row.operator,kind:"expense",ticketId:null,reason:row.reason,value,delta:-value})
   }
   if (expenses) entries.sort((a,b)=>b.at.localeCompare(a.at))
   const net=reconcile(0,entries.map(e=>e.delta),0).expected
@@ -62,7 +63,7 @@ function journal(db:DatabaseSync,{tenant}:Session,date:string) {
     LEFT JOIN accounts a ON a.tenant=c.tenant AND a.id=c.operator
     WHERE c.tenant=? AND c.kind='cashCheck' AND json_extract(c.details,'$.date')=?
     ORDER BY c.seq DESC`).all(tenant,date)
-  const checks=history.map(({id,at,note,operator,details})=>({id,at,note,operator,...JSON.parse(String(details))}))
+  const checks=history.map(({id,at,note,operator,details})=>({id,at,local:casablanca(at),note,operator,...JSON.parse(String(details))}))
   return {date,revision:revision+"-"+(history[0]?.seq??0)+"-"+expenseRevision,sales,refunds,expenses,net,entries,checks}
 }
 

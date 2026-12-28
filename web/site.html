@@ -9,6 +9,8 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/site.css">
+  <script defer src="/qr.js"></script>
+  <script defer src="/scan.js"></script>
   <script defer src="/chart.js"></script>
   <script type="module" src="/site.mjs"></script>
 </head>
@@ -24,6 +26,7 @@
   </section>
   <section class="access">
     <form id="auth">
+      <div class="preferences"><button type="button" lang="fr" data-lang="fr">FR</button><button type="button" lang="en" data-lang="en">EN</button><button type="button" class="quiet themeToggle" aria-label="Thème sombre"><!-- icon:moon --></button></div>
       <h2 id="authTitle">Bon retour</h2>
       <p id="authLead">Connectez-vous à votre espace. Pour obtenir un accès, contactez votre administrateur.</p>
       <label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" placeholder="vous@exemple.ma" required>
@@ -57,11 +60,13 @@
 <div id="workspace" hidden>
   <div class="bar">
     <div class="brand"><i><!-- icon:chef-hat --></i> RestoMargin</div>
-    <span class="location"><!-- icon:store --><strong id="place"></strong></span>
+    <span class="location"><!-- icon:store --><img data-logo hidden alt=""><strong id="place"></strong></span>
     <span id="demoBadge" hidden>Démo<span> temporaire</span></span>
     <span class="identity"><i id="initials"></i><span id="person"></span></span>
     <span id="accountRole"></span>
+    <button type="button" class="quiet" id="screenKitchen" title="Écran cuisine" aria-label="Écran cuisine" hidden><!-- icon:chef-hat --><span>Cuisine</span></button>
     <button type="button" class="quiet" id="returnPlatform" hidden>← Plateforme</button>
+    <button type="button" class="quiet themeToggle" aria-label="Thème sombre"><!-- icon:moon --></button>
     <button id="logout" class="quiet" aria-label="Déconnexion" title="Déconnexion"><!-- icon:log-out --></button>
   </div>
   <main id="platform" hidden>
@@ -71,6 +76,12 @@
       <div id="platformStats"></div>
     </section>
     <p id="platformStatus" role="status"></p>
+    <details id="monitor" class="module">
+      <summary><!-- icon:activity -->État de la plateforme <small id="healthTime"></small></summary>
+      <div id="signals"></div>
+      <p class="muted">Alertes après 60 s sans confirmation de synchronisation ou 24 h sans copie vérifiée. Les sessions peuvent être inactives.</p>
+      <div id="activityRows"></div>
+    </details>
     <div class="platformGrid">
       <article>
         <div class="row"><h2>Établissements</h2><button type="button" class="quiet" id="refreshRestaurants">Actualiser</button></div>
@@ -87,6 +98,14 @@
         <button id="createRestaurant"><!-- icon:plus -->Créer le compte administrateur</button>
       </form>
     </div>
+    <dialog id="grantDialog" aria-labelledby="grantHeading">
+      <h2 id="grantHeading">Accès aux comparaisons</h2>
+      <p id="beneficiary"></p>
+      <p class="muted">Seul le propriétaire principal pourra consulter les totaux financiers de ces restaurants. Aucun accès aux tickets ni aux équipes.</p>
+      <div id="grantTargets"></div>
+      <p id="grantError" role="alert"></p>
+      <button id="closeGrants" class="quiet">Fermer</button>
+    </dialog>
     <dialog id="tierDialog" aria-labelledby="tierHeading">
       <form id="tierForm">
         <h2 id="tierHeading">Formule</h2>
@@ -102,7 +121,7 @@
   <div id="management" hidden>
     <nav aria-label="Gestion"><div class="brand"><i><!-- icon:chef-hat --></i> RestoMargin</div>
       <button id="nav-overview"><!-- icon:chart-no-axes-combined --><span>Vue d’ensemble</span></button>
-      <button id="nav-catalog"><!-- icon:sandwich -->Produits</button>
+      <button id="nav-catalog"><!-- icon:sandwich -->Menu</button>
       <button id="nav-stockHistory"><!-- icon:boxes -->Stock</button>
       <button id="nav-sales"><!-- icon:receipt -->Tickets</button>
       <button id="nav-cashReview"><!-- icon:banknote -->Caisse</button>
@@ -117,22 +136,62 @@
       </div><p id="error" role="alert"></p>
       <section id="overview">
         <div id="periods" aria-label="Période">
+          <button data-period="today" aria-pressed="false">Aujourd’hui</button>
+          <button data-period="week" aria-pressed="false">Cette semaine</button>
+          <button data-period="month" aria-pressed="false">Ce mois</button>
+          <button data-period="year" aria-pressed="false">Cette année</button>
           <button data-period="7" aria-pressed="true">7 jours</button>
           <button data-period="30" aria-pressed="false">30 jours</button>
           <button data-period="90" aria-pressed="false">90 jours</button>
         </div>
+        <details id="rangePicker"><summary>Dates personnalisées</summary>
+          <form class="tools" id="customRange">
+            <label>Du<input id="rangeStart" type="date" required></label>
+            <label>Au<input id="rangeEnd" type="date" required></label>
+            <button>Appliquer</button><span role="alert" id="rangeError"></span>
+          </form>
+        </details>
+        <p class="muted" id="rangeText"></p>
+        <div id="attention" class="tools"></div>
         <div id="summary"></div>
+        <div class="balance splitBalance"><span>Dépenses enregistrées <b id="spending"></b></span>
+        <span>Marge après dépenses <strong id="afterExpenses"></strong></span></div>
+        <small class="muted">Remboursements imputés à la date de vente. Dépenses à la date du paiement.</small>
+        <details id="portfolio" class="module" hidden>
+          <summary><!-- icon:store -->Mes restaurants</summary>
+          <p class="muted">Comparaison en lecture seule pour la période sélectionnée. Les pertes sont affichées séparément.</p>
+          <div id="portfolioRows"></div>
+        </details>
+        <div class="serviceTools">
+          <details id="todayPanel" class="module">
+            <summary><!-- icon:calendar-days -->Bilan du jour <small id="dailyDate"></small></summary>
+            <p id="dailyFlag" class="danger"></p><div id="briefing"></div><div class="tools" id="managerAdvice"></div>
+          </details>
+          <details id="rush" class="module">
+            <summary><!-- icon:timer -->Heures de pointe <small id="busyHour"></small></summary>
+            <p class="muted">Période sélectionnée · Heure du paiement à Casablanca. Durées moyennes observées, hors annulations. Cliquez sur une heure pour voir les tickets.</p>
+            <div class="rushLine"><span>Heure</span><span></span><span>Qté</span><span>Attente</span><span>Cuisine</span><span>Retrait</span></div>
+            <div id="rushList"></div>
+            <p class="muted" id="accuracy"></p>
+            <p>Coût des pertes sur la période <strong id="lostValue"></strong></p>
+          </details>
+        </div>
         <template id="kpis"><!-- icon:wallet --><!-- icon:trending-up --><!-- icon:shopping-bag --><!-- icon:ticket --></template>
+        <details id="bridge" class="module">
+          <summary><!-- icon:chart-no-axes-combined -->Variation de marge <small id="changeTitle"></small></summary>
+          <p class="muted">Comparaison avec la période précédente <b id="priorDates"></b></p>
+          <div id="changeLines"></div>
+        </details>
         <article id="chartEmpty" hidden>
           <h2>Aucune vente sur la période</h2>
           <p>Les graphiques apparaîtront dès le premier ticket encaissé.</p>
         </article>
         <div id="chartArea" hidden>
           <article>
-            <h2>Évolution des ventes</h2>
+            <h2 id="trendTitle">Évolution des ventes</h2>
             <div class="legend"><span>Ventes nettes</span><span>Marge brute</span><small>MAD</small></div>
             <div class="plot"><canvas id="trend" role="img" aria-label="Ventes nettes et marge brute en MAD par jour"></canvas></div>
-            <details id="chartData"><summary>Chiffres par jour</summary>
+            <details id="chartData"><summary>Détail de la période</summary>
               <table><thead><tr><th>Date</th><th>Ventes nettes</th><th>Marge brute</th></tr></thead><tbody id="chartTable"></tbody></table>
             </details>
           </article>
@@ -145,30 +204,121 @@
           </article>
         </div>
 
+        <details id="engineering" class="module">
+          <summary><!-- icon:layout-grid -->Performance des plats</summary>
+          <p class="muted">Quantité et marge unitaire comparées aux moyennes des plats vendus. Sélectionnez un plat pour voir ses tickets.</p>
+          <div id="matrix"></div>
+        </details>
+        <article id="ranking"><h2>Marge par plat</h2>
+          <p class="muted">Remises et remboursements répartis au prorata du prix des articles. Hors dépenses.</p>
+          <div id="ranks"></div><small id="legacyCosts" hidden>Certains anciens tickets sans coûts détaillés sont exclus de ce classement.</small>
+        </article>
         <div class="columns">
           <article><h2>Derniers tickets</h2><div id="recent"></div></article>
-          <article><h2>État du stock</h2><div id="availability"></div></article>
+          <article><h2>Disponibilité du menu</h2><div id="availability"></div></article>
         </div>
         <article><div class="tools journalTitle"><h2>Journal des opérations</h2><button type="button" id="reviewCash" class="quiet">Contrôler la caisse</button></div><div id="audit"></div></article>
       </section>
       <section id="catalog" hidden>
-        <div class="tools"><input type="search" id="query" placeholder="Nom, catégorie ou référence" aria-label="Rechercher un produit"><button id="addProduct">+ Nouveau produit</button></div>
+        <div class="tools"><input type="search" id="query" placeholder="Nom, catégorie ou référence" aria-label="Rechercher un produit"><button class="quiet" id="addCombo">+ Formule repas</button><button id="addProduct">+ Ajouter au menu</button></div>
+        <details id="simulator" class="module">
+          <summary><!-- icon:calculator -->Simulateur de marge</summary>
+          <p class="muted">Testez un prix sans modifier la carte. Calcul au coût actuel, hors remises, remboursements et dépenses.</p>
+          <div class="grid"><label>Produit<select id="simulationDish"></select></label>
+            <label>Prix proposé (MAD)<input id="testPrice" inputmode="decimal"></label>
+            <label>Volume de référence<input id="testUnits" type="number" min="1" value="10"></label></div>
+          <div id="simulationQuote" aria-live="polite"></div>
+        </details>
+        <details id="deal" class="module">
+          <summary><!-- icon:badge-percent -->Tester une formule</summary>
+          <div id="mealPresets" class="tools" hidden></div>
+          <p class="muted">Simulation sans modification du menu. La demande et le stock du supplément sont des hypothèses. Le plat principal est supposé disponible.</p>
+          <div class="grid"><label>Plat principal<select id="dealMain"></select></label><label>Supplément<select id="dealSide"></select></label></div>
+          <p id="dealSource" class="muted"></p>
+          <div class="decisionGrid"><div>
+            <label>Prix de la formule (MAD)<input id="dealPrice" inputmode="decimal"></label>
+            <label>Plats principaux<input id="dealCount" type="number" min="1"></label>
+            <label>Dont achats habituels des deux produits<input id="dealUsual" type="number" min="0"></label>
+            <label>Demandes supplémentaires<input id="dealWanted" type="number" min="0"></label>
+            <label>Portions disponibles<input id="dealStock" type="number" min="0"></label>
+            <button class="quiet" id="dealReset">Actualiser les hypothèses</button>
+          </div><div id="dealResults" aria-live="polite"></div></div>
+        </details>
         <form id="product" hidden>
           <h2 id="productTitle"></h2>
           <div class="grid">
-            <label>Référence<input id="sku" required maxlength="64"></label>
+            <label>Référence<input id="sku" placeholder="Automatique" maxlength="64"></label>
             <label>Produit<input id="productName" required maxlength="120"></label>
             <label>Catégorie<input id="category" required maxlength="100"></label>
             <label>Prix de vente (MAD)<input id="price" inputmode="decimal" required></label>
             <label>Coût d’achat (MAD)<input id="cost" inputmode="decimal" required></label>
-            <label>Stock réel (unités)<input id="stock" inputmode="numeric" required></label>
+            <label id="stockField">Stock (facultatif)<input id="stock" placeholder="Illimité" inputmode="numeric" pattern="[0-9]+"></label>
           </div>
-          <label>Motif de la modification<input id="reason" required maxlength="256"></label>
+          <section id="comboBuilder" hidden>
+            <h3>Composition du repas</h3>
+            <p class="muted">Choisissez au moins deux unités. Chaque vente utilise le stock des produits choisis.</p>
+            <div id="parts"></div>
+            <output id="comboQuote" class="calculation"></output>
+          </section>
+          <div class="tools stockMode">
+            <button class="quiet" id="unlimited" type="button">Passer en illimité</button>
+            <small id="stockHint">Quantité vide = illimité. Zéro = rupture.</small>
+            <label class="confirmation"><input type="checkbox" id="available" checked>Disponible à la vente</label>
+          </div>
+          <label>Motif de la modification<input id="reason" placeholder="Facultatif à la création" maxlength="256"></label>
           <div class="tools"><button>Enregistrer</button><button type="button" id="cancelProduct" class="quiet">Annuler</button></div>
+        </form>
+        <form id="refill" hidden>
+          <h2 id="refillName"></h2>
+          <div class="grid">
+            <label>Quantité à ajouter<input id="refillUnits" inputmode="numeric" pattern="[0-9]+" required></label>
+            <label>Motif<input id="refillReason" required maxlength="256" value="Réapprovisionnement"></label>
+          </div>
+          <div class="tools"><button>Ajouter au stock</button><button class="quiet" type="button" id="cancelRefill">Annuler</button></div>
         </form>
         <article id="productRows"></article>
       </section>
       <section id="stockHistory" hidden>
+        <details class="module" id="ingredients">
+          <summary><!-- icon:carrot -->Ingrédients et recettes</summary>
+          <p class="muted">Comptez en pièces, grammes ou millilitres. Les recettes ajustent uniquement le stock. Le coût du plat reste celui du menu.</p>
+          <button id="addRaw">Ajouter un ingrédient</button>
+          <form id="rawForm" hidden>
+            <h2 id="rawMode"></h2>
+            <div class="decisionGrid">
+              <label>Ingrédient<input required id="rawName" maxlength="80"></label>
+              <label>Unité<select id="rawUnit"><option value="pc">pc</option><option value="g">g</option><option value="ml">ml</option></select></label>
+              <label><span id="rawAmount"></span><input type="number" min="0" required id="rawUnits"></label>
+            </div>
+            <label>Motif<input required id="rawReason" maxlength="256"></label>
+            <div class="tools"><button id="rawSubmit">Enregistrer</button><button type="button" id="rawClose" class="quiet">Annuler</button></div>
+          </form>
+          <div id="rawList"></div>
+          <form id="recipeForm" hidden>
+            <h2>Fiche recette</h2>
+            <label>Produit<select id="recipeDish"></select></label>
+            <p class="muted">Quantités par portion. Mettez zéro pour retirer un ingrédient. Le stock du plat reste une limite supplémentaire.</p>
+            <div id="recipeItems" class="decisionGrid"></div>
+            <output class="calculation" id="recipeQuote"></output>
+            <div class="tools"><button id="recipeSubmit">Enregistrer la recette</button><button class="quiet" type="button" id="loadRecipe">Recharger</button></div>
+            <span role="status" id="recipeFeedback"></span>
+          </form>
+          <details><summary>Mouvements des ingrédients</summary><div id="rawMoves"></div></details>
+        </details>
+        <details id="lossPanel" class="module">
+          <summary><!-- icon:trash-2 -->Pertes alimentaires</summary>
+          <form id="loss">
+            <p class="muted">La perte réduit le stock suivi. Elle ne retire pas d’argent de la caisse.</p>
+            <div class="grid">
+              <label>Produit<select id="lostDish" required></select></label>
+              <label>Unités perdues<input id="lostUnits" type="number" min="1" required></label>
+              <label>Motif<input id="lossReason" maxlength="256" required></label>
+            </div>
+            <output id="lossCost" class="calculation"></output>
+            <button id="recordLoss">Enregistrer la perte</button>
+          </form>
+          <div id="lossHistory"></div>
+        </details>
         <input id="stockQuery" type="search" placeholder="Produit ou référence" aria-label="Rechercher un mouvement">
         <article><h2>Mouvements de stock</h2><div id="movements"></div></article>
       </section>
@@ -217,16 +367,43 @@
         </div>
       </section>
       <section id="sales" hidden>
+        <details class="module" id="replay">
+          <summary><!-- icon:history -->Revoir un service</summary>
+          <div class="decisionGrid"><label>Ouverture du service<select id="window"></select></label><label>Jour<input id="replayDate" type="date"></label></div>
+          <div id="moment" aria-live="polite"></div>
+          <input type="range" id="scrub" min="0" max="0" aria-label="Position dans le service">
+          <div class="tools"><button class="quiet" id="past">Précédent</button><button id="play">Lecture</button><button class="quiet" id="future">Suivant</button></div>
+        </details>
+        <article id="managerQueue"><h2>Commandes en cours</h2><div id="activeOrders"></div></article>
+        <h2>Commandes payées</h2>
         <input type="search" id="ticketQuery" placeholder="Ticket, produit ou caissier" aria-label="Rechercher un ticket">
         <div class="tools">
           <label>Du<input type="date" id="from"></label><label>Au<input type="date" id="to"></label>
+          <label>Heure de paiement<select id="saleHour"><option value="">Toutes les heures</option></select></label>
           <button id="export"><!-- icon:download -->Exporter en CSV</button>
         </div>
         <p class="muted">Dates de vente à Casablanca. Le filtre produit inclut les tickets entiers et leurs remboursements.</p>
+        <button id="resetSelection" class="quiet" hidden>Quitter la sélection du rapport</button>
         <p id="filtered"></p>
         <article id="details" hidden></article><article id="salesRows"></article>
       </section>
       <section id="settings" hidden>
+        <button class="quiet pairing" type="button"><!-- icon:qr-code -->Associer un écran</button>
+        <form id="identityForm">
+          <h2>Identité du restaurant</h2>
+          <div class="decisionGrid">
+            <label>Logo du restaurant<input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp"></label>
+            <div class="tools"><img id="logoPreview" hidden alt="Logo"><button type="button" class="quiet" id="clearLogo">Retirer le logo</button></div>
+            <label>Couleur<select id="accent"><option value="pine">Forêt</option><option value="berry">Grenade</option><option value="ocean">Océan</option><option value="plum">Prune</option><option value="clay">Terracotta</option></select></label>
+            <label>Message sur le ticket<input id="footerMessage" maxlength="180"></label>
+          </div>
+          <h2>Suggestions en caisse</h2>
+          <p class="muted">La première suggestion disponible apparaît sur le ticket en cours. Le caissier décide de l’ajouter.</p>
+          <div class="decisionGrid"><label>Si le client commande<select id="trigger"></select></label>
+            <label>Proposer<select id="suggested"></select></label></div>
+          <button type="button" id="pairAdd" class="quiet">Ajouter une suggestion</button><div id="pairs"></div>
+          <div class="tools"><button id="brandSave">Enregistrer les préférences</button><span role="status" id="brandStatus"></span></div>
+        </form>
         <article><h2>Formule du restaurant</h2><p id="planName"></p><div id="planLimits"></div>
           <small class="muted">Aucune facturation automatique. Les limites concernent les nouveaux produits et les accès actifs hors propriétaire principal.</small>
         </article>
@@ -264,6 +441,8 @@
   <main id="counter" hidden>
     <details id="drawerTools">
       <summary><!-- icon:banknote -->Service de caisse <span id="drawerLabel">Ouverture, dépenses et clôture</span></summary>
+      <button class="quiet" id="openCounter" type="button"><!-- icon:monitor -->Écran client</button>
+      <button class="quiet pairing" type="button"><!-- icon:qr-code -->Associer un écran</button>
       <p id="drawerStatus" role="status"></p>
       <form id="floatForm" hidden>
         <label>Fond de caisse (MAD)<input id="floatValue" inputmode="decimal" required placeholder="0,00" autocomplete="off"></label>
@@ -283,18 +462,27 @@
           <button id="closeService" class="quiet">Clôturer le service</button>
         </form>
       </div>
+      <details id="drawerLog">
+        <summary>Ouverture du tiroir</summary>
+        <label>Motif obligatoire<input id="drawerReason" maxlength="256"></label>
+        <button id="drawer" class="quiet">Consigner une ouverture du tiroir</button>
+        <p id="logStatus" role="status"></p>
+      </details>
       <button class="quiet" type="button" id="drawerReload">Actualiser le service</button>
       <button type="button" id="drawerRetry" hidden>Réessayer la même opération</button>
     </details>
     <!-- till -->
     <details id="adjustments">
-      <summary><!-- icon:undo -->Remboursement, annulation et tiroir</summary>
+      <summary><!-- icon:undo -->Remboursement et annulation</summary>
       <p>Une annulation ne rembourse pas le client. Un remboursement ne remet pas les produits en stock.</p>
       <details id="recentPicker" hidden>
         <summary>Choisir un ticket récent de cette session</summary>
         <div id="recentReferences"></div>
       </details>
+      <label class="scanLabel">Scanner le QR du ticket ou importer une photo<input id="scanFile" type="file" accept="image/*"></label>
       <label>Référence du ticket<textarea id="reference" rows="2" maxlength="256" placeholder="Collez la référence ou tapez le code RM sans tirets" spellcheck="false" autocomplete="off" autocapitalize="none"></textarea></label>
+      <button class="quiet" id="findReceipt">Vérifier le ticket</button>
+      <p id="lookupResult" role="status"></p>
       <div class="cashInputs">
         <label>Remboursement (MAD)<input id="refundAmount" inputmode="decimal"></label>
         <label>Motif obligatoire<input id="actionReason" maxlength="256"></label>
@@ -302,12 +490,37 @@
       <div class="tools">
         <button id="refund">Rembourser</button>
         <button id="cancelTicket" class="quiet">Annuler le ticket</button>
-        <button id="drawer" class="quiet">Consigner une ouverture du tiroir</button>
+      </div>
+      <div id="actionReview" hidden>
+        <p id="reviewText"></p>
+        <div class="tools"><button id="confirmAction"></button><button class="quiet" id="dismissAction">Retour</button></div>
       </div>
       <p role="status" id="actionStatus"></p>
     </details>
   </main>
 </div>
+<dialog id="pairDialog" aria-labelledby="pairTitle">
+  <h2 id="pairTitle">Associer un écran</h2>
+  <p>Choisissez l’écran puis scannez le code sur l’appareil du restaurant. Le code est valable 90 secondes et une seule fois.</p>
+  <div class="tools"><button type="button" id="pairCook">Cuisine</button><button type="button" id="pairGuest">Retrait</button><button type="button" id="pairCounter" hidden>Écran client</button></div>
+  <p id="pairNote" role="status"></p>
+  <canvas id="pairQR" aria-label="Associer un écran" hidden></canvas>
+  <small id="pairLocal" hidden>Le serveur local est accessible uniquement sur cet appareil. Pour un autre écran, ouvrez le site depuis une adresse HTTPS partagée.</small>
+  <button id="pairClose" type="button" class="quiet">Fermer</button>
+</dialog>
+<dialog id="receiptDialog" aria-labelledby="receiptTitle">
+  <h2 id="receiptTitle">Ticket client</h2>
+  <img data-logo hidden alt="">
+  <strong id="receiptStore"></strong><p id="receiptLines"></p>
+  <canvas id="receiptQR" aria-label="QR de la référence"></canvas>
+  <code id="receiptCode"></code>
+  <section id="tracking" hidden><h3>Suivre ma commande</h3>
+    <a id="trackLink" target="_blank" rel="noopener"><canvas id="trackingQR" aria-label="Suivre ma commande"></canvas></a>
+    <small id="localOnly" hidden>Adresse locale. Utilisez cet appareil pour le suivi.</small>
+  </section>
+  <p id="receiptFooter"></p>
+  <div class="tools"><button id="printReceipt">Imprimer</button><button class="quiet" id="closeReceipt">Fermer</button></div>
+</dialog>
 <pre id="slip"></pre>
 </body>
 </html>

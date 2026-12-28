@@ -23,6 +23,9 @@ export function logPlatform(db:DatabaseSync,actor:string,action:string,tenant:st
 
 export function restaurants(db:DatabaseSync) {
   return db.prepare(`SELECT r.tenant,r.name,r.enabled,a.name manager,a.email,
+    (SELECT json_group_array(target) FROM comparison_access WHERE home=r.tenant AND owner=a.id) comparisons,
+    EXISTS(SELECT 1 FROM menu m WHERE m.tenant=r.tenant) hasMenu,
+    EXISTS(SELECT 1 FROM tickets t WHERE t.tenant=r.tenant) hasSale,
     (SELECT count(*) FROM users u JOIN accounts b USING(tenant,id)
       WHERE u.tenant=r.tenant AND u.role='cashier' AND b.enabled=1) cashiers,
     e.plan,e.staff,e.products,coalesce(e.revision,0) revision
@@ -31,5 +34,5 @@ export function restaurants(db:DatabaseSync) {
       SELECT max(revision) FROM subscription_events WHERE tenant=r.tenant)
     WHERE u.role='owner' AND NOT EXISTS(SELECT 1 FROM changes c WHERE c.tenant=r.tenant
       AND c.kind='staff' AND c.reason='create' AND c.reference=a.id)
-    ORDER BY r.name COLLATE NOCASE,a.email`).all()
+    ORDER BY r.name COLLATE NOCASE,a.email`).all().map(({comparisons,...r})=>({...r,comparisons:JSON.parse(String(comparisons))}))
 }

@@ -1,3 +1,12 @@
+import {monitor} from "./monitor.ts"
+import {kitchenBusy,estimate} from "./counter.ts"
+import {settings,configure,suggest} from "./preferences.ts"
+import {ingredient,recipe,inventory} from "./ingredients.ts"
+import {comparisons,grant,grants} from "./comparison.ts"
+import {recordWaste,wasteLog} from "./waste.ts"
+import {displays} from "./kitchen.ts"
+import {casablanca} from "./calendar.ts"
+import {openOrders} from "./orders.ts"
 import {logPlatform,restaurants} from "./platform.ts"
 import {assignPlan,requireCapacity,planStatus,planRevision} from "./plans.ts"
 import {changeDrawer,readDrawer,drawerClosed} from "./drawer.ts"
@@ -5,8 +14,8 @@ import {cashDay,saveCheck} from "./cash.ts"
 import {recovery,type Delivery} from "./recovery.ts"
 import {checkpoint,pending} from "./sync.ts"
 import {sampleRestaurant} from "./preview.ts"
-import {tickets} from "./report.ts"
-import {catalog,saveProduct,stockHistory} from "./catalog.ts"
+import {tickets,receiptReview,serviceHistory} from "./report.ts"
+import {catalog,saveProduct,stockHistory,menu,refill} from "./catalog.ts"
 import {randomBytes} from "node:crypto"
 import type {DatabaseSync} from "node:sqlite"
 import {api} from "./api.ts"
@@ -36,6 +45,7 @@ export function workspace(main:DatabaseSync,now=Date.now,syncTenant?:string,deli
     }
   })
   const service = api(main,sessions)
+  const screens=displays(main,previews,sessions,now)
   function issue(session:Session,demo?:DatabaseSync,platform?:string,expires?:number) {
     const token = randomBytes(32).toString("hex")
     if (demo) previews.set(token,demo)
@@ -50,6 +60,7 @@ export function workspace(main:DatabaseSync,now=Date.now,syncTenant?:string,deli
     const db=previews.get(token)??main
     try {
       if (post && request.headers.get("content-type")?.split(";")[0]!=="application/json") return reply({},415)
+      if (["/api/screens","/api/mirror","/api/board","/api/track","/api/pair","/api/claim"].includes(path)) return await screens(path,token,request)
       if (links && db===main && post && ["/api/request-link","/api/consume-link"].includes(path)) {
         return await links(await request.json(),path==="/api/consume-link")
       }
@@ -86,6 +97,10 @@ export function workspace(main:DatabaseSync,now=Date.now,syncTenant?:string,deli
         return issue({tenant:"",user:session.platform},undefined,undefined,session.expires)
       }
       if (platform) {
+        if(path==="/api/monitor" && request.method==="GET"){
+          const staff=Array.from(sessions).filter(([key,s])=>s.tenant && !s.platform && !previews.has(key)).map(([,s])=>s)
+          return reply(monitor(main,now(),syncTenant,staff))
+        }
         if (path==="/api/me" && !post) return reply({role:"superadmin",name:session.user})
         if (path==="/api/restaurants") {
           if (request.method==="GET") return reply(restaurants(db))
@@ -95,6 +110,11 @@ export function workspace(main:DatabaseSync,now=Date.now,syncTenant?:string,deli
             const {tenant}=await createAccount(db,data,undefined,session.user)
             return reply({tenant})
           }
+        }
+        if (post && path==="/api/comparison-access") {
+          const data=await request.json()
+          if(sessions.get(token)!==session) return reply({},401)
+          return reply(grant(db,session.user,data))
         }
         if (post && path==="/api/platform-plan") {
           const {tenant,name,staff,products,reason,id,previous}=fields(await request.json(),
@@ -129,7 +149,7 @@ export function workspace(main:DatabaseSync,now=Date.now,syncTenant?:string,deli
         }
         return reply({},403)
       }
-      if (["/api/platform-plan","/api/restaurants","/api/manage","/api/restaurant-access","/api/platform-return"].includes(path)) return reply({},403)
+      if (["/api/monitor","/api/comparison-access","/api/platform-plan","/api/restaurants","/api/manage","/api/restaurant-access","/api/platform-return"].includes(path)) return reply({},403)
       if (!db.prepare("SELECT enabled FROM restaurants WHERE tenant=?").get(session.tenant)?.enabled) {
         dispose(token)
         return reply({},401)
@@ -143,7 +163,8 @@ export function workspace(main:DatabaseSync,now=Date.now,syncTenant?:string,deli
         const active=[...sessions.entries()].filter(([key,item])=>
           (previews.get(key)??main)===db && item.tenant===session.tenant && item.user===session.user
         ).map(([,item])=>item.id)
-        return reply({revision:JSON.stringify([state,active,planRevision(db,session.tenant)]),asOf:new Date(now()).toISOString()})
+        const asOf=new Date(now()).toISOString()
+        return reply({revision:JSON.stringify([state,active,grants(db,session).map(({name,revenue,costs})=>[name,revenue,costs]),planRevision(db,session.tenant)]),asOf,local:casablanca(asOf)})
       }
       if (["/api/sessions","/api/settings","/api/revoke"].includes(path)) {
         if (role!=="owner") return reply({},403)
@@ -202,7 +223,37 @@ export function workspace(main:DatabaseSync,now=Date.now,syncTenant?:string,deli
         if (request.method==="GET") return reply(catalog(db,session))
       }
       if (path==="/api/menu" && request.method==="GET") {
-        return reply(db.prepare("SELECT sku,name,price,stock,category,version FROM menu JOIN product_meta USING(tenant,sku) WHERE tenant=? ORDER BY category,name").all(session.tenant))
+        return reply(menu(db,session.tenant))
+      }
+      if(post && ["/api/preferences","/api/suggest"].includes(path)){
+        const data=await request.json()
+        if(sessions.get(token)!==session) return reply({},401)
+        return reply(path==="/api/preferences"?configure(db,session,data):suggest(db,session.tenant,data))
+      }
+      if(post && ["/api/ingredient","/api/recipe"].includes(path)){
+        if(role!=="owner") return reply({},403)
+        const data=await request.json()
+        if(sessions.get(token)!==session) return reply({},401)
+        return reply((path==="/api/ingredient"?ingredient:recipe)(db,session,data))
+      }
+      if (path==="/api/waste" && post) {
+        if(role!=="owner") return reply({},403)
+        return reply(recordWaste(db,session,await request.json()))
+      }
+      if (path==="/api/refill" && post) {
+        if (role!=="owner") return reply({},403)
+        return reply(refill(db,session,await request.json()))
+      }
+      if (path==="/api/receipt" && post) {
+        const {ticketId}=fields(await request.json(),["ticketId"])
+        const result=receiptReview(db,session,text(ticketId))
+        return result?reply(result):reply({},404)
+      }
+      if (path==="/api/insights" && request.method==="GET") {
+        if (role!=="owner") return reply({},403)
+        const expenses=db.prepare(`SELECT at,json_extract(details,'$.value') value FROM changes
+          WHERE tenant=? AND kind='shift' AND json_extract(details,'$.kind')='expense'`).all(session.tenant)
+        return reply({settings:settings(db,session.tenant),inventory:inventory(db,session),serviceHistory:serviceHistory(db,session),comparisons:comparisons(db,session),waste:wasteLog(db,session.tenant),expenses:expenses.map(e=>({...e,local:casablanca(e.at)})),orders:openOrders(db,session),review:readDrawer(db,session).state==="review"})
       }
       if (path==="/api/staff" || path==="/api/access") {
         if (role!=="owner") return reply({},403)
@@ -243,7 +294,8 @@ export function workspace(main:DatabaseSync,now=Date.now,syncTenant?:string,deli
           JOIN restaurants r USING(tenant) WHERE a.tenant=? AND a.id=?`).get(session.tenant,session.user)
         const sync=syncTenant===session.tenant && db===main ?
           {pending:pending(db,session.tenant),at:checkpoint(db,session.tenant)?.at || null}:null
-        return reply({...profile,role,sync,drawerClosed:drawerClosed(db,session.tenant),restaurantId:role==="owner"?session.tenant:undefined})
+        const prefs=settings(db,session.tenant)
+        return reply({...profile,busy:role==="cashier"?kitchenBusy(db,session.tenant,now()):undefined,wait:role==="cashier"?estimate(db,session.tenant,now()):undefined,brand:prefs.brand,suggestions:prefs.rules.length>0,role,sync,drawerClosed:drawerClosed(db,session.tenant),restaurantId:role==="owner"?session.tenant:undefined})
       }
       return await (db===main?service:api(db,sessions))(request)
     } catch(error) {

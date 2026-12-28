@@ -184,3 +184,99 @@ summary{cursor:pointer;font-weight:600}#discountBox{margin-top:1rem}
   .terminal main{width:92%}
   .terminal #dashboard h2{font-size:1.1rem}
 }
+
+/* The bill scrolls above the payment controls. */
+.menuActions{display:flex;align-items:center;gap:.6rem;margin-top:.6rem}
+#caisse .menuActions .saleSearch{flex:1;min-width:0;margin:0}
+#caisse .menuActions button{padding:0;display:grid;place-items:center;min-height:46px;width:46px}
+.menuActions button svg,#hold svg,#backMenu svg{height:18px;width:18px;margin:0;vertical-align:middle}
+#favoriteEdit[aria-pressed=true],#products button[aria-pressed=true]{background:var(--butter);color:var(--ink);border:1px solid var(--yellow)}
+#favoriteHelp,#menuNotice:not(:empty){background:var(--butter);font-size:.88rem;padding:.75rem;border-radius:.65rem}
+#menuNotice:empty,#backMenu{display:none}
+#held:not(:empty){display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+#held button{background:var(--mint);color:var(--rail);font-size:.85rem;overflow-wrap:anywhere}
+#products .productInfo small:empty{display:none}
+#products button .productPrice{margin-top:auto}
+#caisse #ticketPanel{padding:0;display:flex;flex-direction:column;overflow:hidden;background:white}
+#ticketPanel .ticketTitle{margin:0;padding:.85rem 1rem;border-radius:0}
+#ticketPanel #channel{margin:.75rem 1rem .25rem}
+#ticketPanel .billBody{padding:.25rem 1rem .65rem;overflow:auto;min-height:105px;scroll-padding-block:6px}
+#ticketPanel #items{padding:.15rem 0 .5rem}
+#ticketPanel #items .row{margin:.25rem 0}
+#ticketPanel .billBody details{margin-top:.5rem}
+#ticketPanel .billBody summary{min-height:36px;display:list-item;padding:.35rem 0}
+#hold{display:block;padding:.35rem .6rem;font-size:.8rem;min-height:40px;margin:.3rem 0 .3rem .4rem;width:auto}
+#hold svg{margin-right:.25rem}
+#hold:disabled{display:none}
+#instructions[open],#discountBox[open]{clear:both}
+#ticketPanel .payment{padding:.8rem 1rem 1rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,44%);gap:.55rem;background:#fcfdfc;border-top:1px dashed #c8d4ce}
+#ticketPanel .payment>*{grid-column:1/-1;margin:0}
+#ticketPanel .payment label{align-self:center;grid-column:1}
+#ticketPanel .payment #tender{grid-column:2;text-align:right;padding:.45rem .75rem}
+#ticketPanel .payment .saleTotal{border:0;padding:0;font-weight:800}
+#ticketPanel #cashKeys button{background:white;border:1px solid var(--line);padding:.35rem .25rem;min-height:44px}
+#ticketPanel #cashKeys .chosen{background:var(--mint);border-color:var(--green)}
+#ticketPanel #changeRow{padding:.5rem .8rem;border-radius:.65rem;font-weight:800;background:var(--mint)}
+#ticketPanel #change{font-size:1.26rem}
+#ticketPanel #changeRow.short{background:var(--butter)}
+#ticketPanel #changeRow.short,#ticketPanel #changeRow.short strong{color:#704500}
+@media(min-width:801px) and (min-height:670px){
+  #ticketPanel{position:sticky;top:.6rem;max-height:calc(100dvh - 1.2rem)}
+  #counter #ticketPanel{height:clamp(550px,100dvh - 165px,800px)}
+  #ticketPanel .billBody{flex:1}
+}
+@media(max-width:800px){
+  #caisse.ticketOpen #ticketPanel{position:fixed;inset:0;height:100dvh;z-index:5;border:0;border-radius:0;overflow:auto;max-height:100dvh}
+  #caisse.ticketOpen #jumpTicket{visibility:hidden}
+  #caisse.ticketOpen #backMenu{display:grid;place-items:center;width:44px;height:44px;padding:0;background:#ffffff20}
+  #caisse.ticketOpen .billBody{flex:1}
+  #caisse.ticketOpen .ticketTitle{padding:.5rem .7rem}
+  #ticketPanel .ticketTitle h2{font-size:1rem}
+  #ticketPanel .ticketTitle h2 svg{display:none}
+  #ticketPanel #unitBadge{white-space:nowrap}
+  #ticketPanel .payment{padding:.7rem}
+  #ticketPanel #cashKeys{gap:.25rem}
+}
+#orderQueue{border-radius:12px;background:white;border:1px solid var(--line);margin:.65rem 0;font-size:.88rem;padding:.25rem .85rem}
+#orderQueue summary{font-weight:750;padding:.6rem 0}
+#orderCount{border-radius:8px;background:var(--butter);color:#644300;padding:.14rem .55rem;margin-left:.25rem}
+#held button{display:block;text-align:left;width:100%}
+#reloadOrders,#discard{font-size:.8rem;padding:.45rem .7rem;width:auto;margin-block:.6rem}
+#discard{color:var(--danger)}
+#editingNumber{color:var(--yellow)}
+.preferences{display:flex;align-items:center;gap:.4rem;margin-bottom:1.5rem}
+.preferences button,.themeToggle{display:grid;place-items:center;font-size:.84rem;width:43px;min-height:42px;padding:.4rem;border:1px solid var(--line);background:white;color:var(--ink)}
+.preferences [aria-pressed=true]{color:white;background:var(--rail)}
+.preferences .themeToggle{margin-left:auto}
+button.themeToggle svg{margin:0;width:18px;height:18px}
+.terminal .preferences{margin:0}
+.terminal header{flex-wrap:wrap}
+@media screen {
+  :root[data-theme=dark]{
+    color-scheme:dark;--paper:#0c1d1a;--surface:#162e28;--line:#36534b;--ink:#f1f8f4;--muted:#b4cac1;
+    --mint:#204b40;--danger:#ffad94;--green:#77e3b9;--butter:#503c19;--rail:#103e35;
+    --peach:#553328;--rose:#572f30;--sky:#183f59;--lilac:#393659
+  }
+  [data-theme=dark] :is(input,select,textarea,dialog,.quiet,.themeToggle,.preferences button,#login,#ticketPanel,#orderQueue,#products button,#metrics div,#lastReceipt){
+    background:var(--surface);color:var(--ink);border-color:var(--line)
+  }
+  [data-theme=dark] :is(#pay,#print,#login button,#jumpTicket,.primary){background:#08745a;color:white}
+  [data-theme=dark] .preferences [aria-pressed=true]{background:var(--mint);color:var(--green)}
+  [data-theme=dark] :is(.productMark,.brand i,#unitBadge,#summary div:first-child svg,.productMeta,#products .productMeta small){--ink:#142f2b;--rail:#103e35;color:var(--ink)}
+  [data-theme=dark] .productMark{color:var(--ink);--mint:#c3e7d6;--peach:#f4d8c4;--rose:#f1d6d2;--sky:#c6dfeb;--lilac:#d6ceed;--butter:#ffe9ad}
+  [data-theme=dark] #products button:enabled .productPrice span{background:var(--mint);color:var(--green)}
+  [data-theme=dark] :is(#ticketPanel .payment,#cashKeys button,#categories button,#held button,.ticketRef code,#channel button,#message:not(:empty)){color:var(--ink);background:var(--mint)}
+  [data-theme=dark] #ticketPanel .payment{background:var(--surface)}
+  [data-theme=dark] #ticketPanel #cashKeys button{background:var(--paper);color:var(--ink)}
+  [data-theme=dark] #ticketPanel #cashKeys .chosen{color:var(--green);border-color:var(--green)}
+  [data-theme=dark] #ticketPanel #changeRow.short,[data-theme=dark] #ticketPanel #changeRow.short strong,
+  [data-theme=dark] #orderCount{color:#ffe1a0}
+  [data-theme=dark] :is(#sync,.ticketRef small){color:var(--muted)}
+  [data-theme=dark] #channel button[aria-pressed=true]{background:#086d54;color:white}
+  [data-theme=dark] #favoriteEdit[aria-pressed=true]{background:var(--butter);color:var(--yellow)}
+  [data-theme=dark] input::placeholder,[data-theme=dark] textarea::placeholder{color:#9db6ad}
+}
+@media screen {
+  [data-theme=dark] #caisse #ticketPanel{background:var(--surface)}
+  [data-theme=dark] #products button:has(.soldOut){background:var(--paper)}
+}

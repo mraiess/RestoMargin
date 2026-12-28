@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RestoMargin · Kitchen</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/board.css">
+  <script type="module" src="/board.mjs"></script>
+</head>
+<body>
+  <div hidden id="art"><!--assets--></div>
+  <header>
+    <div class="wrap row">
+      <img data-logo hidden alt="">
+      <div class="brand row"><i data-icon="chef-hat"></i>RestoMargin</div>
+      <span class="store"></span>
+      <span id="demo"></span>
+      <button id="lang"></button>
+      <button id="theme"></button>
+      <button id="full"></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <article id="guestBill" hidden aria-live="polite"></article>
+    <article id="track" hidden aria-live="polite"></article>
+    <section id="kitchen" hidden>
+      <div class="heading row">
+        <h1></h1>
+        <time></time>
+        <div class="tools row">
+          <button id="loadFlag" type="button"></button>
+          <button id="undo"></button>
+
+          <button id="pickup"></button>
+
+        </div>
+      </div>
+      <div id="totals" class="row"></div>
+      <div id="steps" class="row"></div>
+      <div id="lanes"></div>
+    </section>
+    <section id="customer" hidden>
+      <h1 class="sr"></h1>
+      <div id="ready" aria-live="polite"></div>
+      <div id="making"></div>
+    </section>
+    <p id="warning" role="alert" hidden></p>
+    <div id="status" role="status" class="sr"></div>
+  </main>
+</body>
+</html>
